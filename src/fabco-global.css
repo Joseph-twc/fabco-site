@@ -1,92 +1,8 @@
 /*
-  FABCO — GLOBAL CSS  v0.20.0 (2026-12-11)
-  v0.20.0 — Section 15: new Markets mark (Joseph): steel resting logo; the active arm fills
-           in with white + accent heat under the grain mask (same as the blobs), fade only,
-           no scaling. Old #ff6d04 heat vars removed from section 2. Footer v0.21.0.
-  v0.19.2 — Grain halfway between v0.19.0 and v0.19.1 (Joseph): mask mean 0.69 (footer
-           v0.20.2), blobs 48/11%, cards 92/27%.
-  v0.19.1 — Coarser-contrast blob grain (footer v0.20.1: sparser mask, mean 0.56 was 0.85),
-           so the strengths rise to keep the same overall glow: blobs 59/14%, cards 100/33%.
-  v0.19.0 — One blob look: card heat (section 12) uses the blob colour and falloff, and
-           every blob gets the same grain (a script-made mask, --fabco-blob-grain; the
-           photo overlay grain is gone). Blobs 39/9% to offset the grain. Bubble button
-           content -3.25em (Joseph). Removed unused --fabco-blob-corner. Footer v0.20.0.
-  v0.18.2 — Section 12: card heat reads --_color---accent (was #ff6d04) and is bigger
-           (140% × 160%, was 100% × 120%) and stronger for the lighter orange. Footer v0.19.1.
-  v0.18.1 — Section 8: blobs read --_color---accent (was hardcoded #ff6d04 + peach), and
-           are a bit stronger for the lighter orange (tune --blob-core / --blob-mid).
-  v0.18.0 — Joseph's cleanup list. Section 12: the heat is orange only (white and yellow
-           stops removed); card photos rest at scale 1.1 and settle to 1.0 on hover/focus;
-           a photo wrapper with data-card-hover-media can no longer be squashed by a
-           column flex card (min-height: min-content). Section 9: the 3D mark and its grain
-           sit at z-index 1 (was −1), above Joseph's PNG blob images (z 0 / −1) and under
-           the hero copy (.hero_sticky, z 2). No footer change (footer stays v0.17.2).
-  v0.17.2 — Section 16: slider cards are never dimmed (Joseph). Footer code v0.17.2.
-  v0.17.1 — Nav: the open panel's back layer ([data-nav-status="active"] .twostep-nav__back)
-           sits at inset 0em, not Osmo's -0.25em (Joseph). Mobile (767px and below) keeps
-           -1.25em. No footer change.
-  v0.17.0 — New section 16: Capabilities slider (Joseph's Osmo CSS, moved here from the
-           Designer): dimmed / active cards and caption now read data-state="active" (was
-           the .active class) and wait for the script; hover only on real hover devices;
-           focus ring on the arrows; reduced-motion fallback. Footer code v0.17.0.
-  v0.16.1 — Section 15 renamed for Markets: every data-cap-tabs… attribute is now
-           data-logo-tabs…, variables --logo-tabs-*. Same behaviour. Footer code v0.16.1.
-  v0.16.0 — New section 15: logo tabs on Home (tab underline, panel drop/rise,
-           the mark's halftone ↔ solid arms). Footer code v0.16.0.
-  v0.15.0 — New section 14: Osmo directional list hover (Joseph's CSS, moved here from the
-           Designer) plus a reduced-motion fallback. Footer code v0.15.0.
-  v0.14.0 — New section 13: card arrow swap. On card hover/focus the arrow in
-           .card-arrow_wrapper leaves to the NE and a script-made copy follows in from
-           the SW. Footer code v0.14.0.
-  v0.13.0 — New section 11: scroll reveals (data-reveal="lines" | "stagger") stay hidden
-           until the script sets them up, with a 3 s failsafe; never hidden in the
-           Designer or under reduced motion. New section 12: card hover from Figma
-           258:2916 (data-card-hover + data-card-hover-media): photo desaturates, heat
-           with grain rises from the corner the cursor came in from. Footer code v0.13.0.
-  v0.12.0 — Nav: the open panel loses its rounded corners (the radius came from the
-           Webflow class .twostep-nav__back-bg, border-radius 0.5em). New section 10:
-           Joseph's bubble-arrow button hover, with a reduced-motion fallback.
-           Footer code v0.10.0 or later.
-  v0.11.0 — Blobs are elements now, so they can bleed across sections: any div with
-           data-blob paints behind every section's content inside the page container
-           (which clips them sideways). The hero lost its own background, isolation and
-           overflow clip (that clip is what stopped the blob at the hero's edge). The
-           hero mark's size and position are CSS variables (--hero-mark-*), and the
-           desktop size came down from 40% to 34%. Needs footer code v0.10.0.
-  v0.10.0 — Home hero is the light steel-mark hero (handoff 2026-12-02): corner blob
-           variable, hero background, grain layers and 3D canvas placement. Retired: the
-           heat mound, the SVG feTurbulence grain and the wordmark-drawing styles.
-           Needs footer code v0.9.0.
-  v0.9.0 — Home hero is static (Joseph is redesigning it in Webflow): removed the sticky
-           screen, the scroll-rise spacer, the paper fill, the draw-in pre-hide and failsafe,
-           and the hero's min-height override, so the Designer sets the height. Kept: the
-           mound/grain placement and the drawing's strokes. Needs footer code v0.8.0.
-  v0.8.0 — scaling, type and containers now live in Webflow, so the Designer shows exactly
-           what the live site renders. Removed here: the Osmo scaling block (now the Scale
-           variable collection on the Body tag) and every type size / line-height / tracking
-           rule (now the heading-* and text-* classes). Kept: margin reset, font smoothing,
-           text-wrap balance. Needs the Webflow changes made on 2026-12-02 (Scale collection,
-           type classes, container max-width) — they are already in the file.
-  v0.7.0 — Home hero: heat mound (first piece of the shared heat/blob system), grain,
-           wordmark drawing sizing and strokes, sticky scroll rise into the intro.
-           Needs footer code v0.7.0+ (the script reveals the hero; without it the hero
-           shows after a 3 s failsafe with no animation).
-  v0.6.0 — no nav flicker on page load: the nav paints dark straight away when the page
-           opens on a dark section, and nothing fades until the script is ready.
-  v0.5.1 — quote icon in the nav fades with the theme (it switched instantly).
-  v0.5.0 — nav closes with Osmo's easing again (the border fade had replaced the bar's
-           max-width transition); logo divider fades with the theme.
-  v0.4.0 — dark nav bar takes Webflow's Dark mode (.theme-dark on .twostep-nav__bar)
-           for borders and corner icons; bar stays transparent.
-  v0.3.0 — dark nav also covers .twostep-nav__top and .twostep-nav__toggle (the visible
-           bar); light nav is left to the Designer styles.
-  v0.2.0 — nav theme matches the section under it (light by default, dark over
-           data-nav-theme="dark" sections). v0.1.0 — first version.
-  PASTE INTO: the Embed inside the "Global CSS" component (place the component at the top of
-  every page, or in the page wrapper), replacing everything in it.
-
-  Source of truth: claude/code/fabco-global.css in the FabCo Dev project.
-  Edit that file, never this embed directly.
+  FABCO — GLOBAL CSS  (fabco-site v1.1.0)
+  Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
+  Loaded by Webflow from jsDelivr (dist/fabco.min.css), linked in the Global CSS embed.
+  Version history: RELEASES.md (pre-hosting history at the bottom).
 
   Webflow owns the design system: scaling, colors, spacing, type and layout are Webflow
   variables and classes. This file only reads the variables, never redefines them:
@@ -183,10 +99,8 @@ html {
   --animation-ease: 0.2s ease;
   --duration-default: 0.5s;
   --duration-default-long: 0.75s;
-  --duration-default-half: 0.25s;
   --animation-default: var(--duration-default) var(--cubic-default);
   --animation-default-long: var(--duration-default-long) var(--cubic-default);
-  --animation-default-half: var(--duration-default-half) var(--cubic-default);
 }
 
 /* Menu button */
@@ -250,7 +164,6 @@ html {
 }
 
 /* Nav bar background */
-.twostep-nav__bar__bg,
 [data-nav-status="active"] .twostep-nav__back-bg {
   transition: background-color var(--animation-ease);
 }

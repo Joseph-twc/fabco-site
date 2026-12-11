@@ -2,5 +2,217 @@
 
 Newest first. The hash is the commit Webflow loads (see README).
 
+- **v1.1.0** (2026-12-11, not yet pasted into Webflow; rides along with the next real change):
+  cleanup. Removed CSS for .twostep-nav__bar__bg and --animation-default-half /
+  --duration-default-half (not used by the site or the Webflow stylesheet). Moved the version
+  history out of the source headers into this file. Site behaviour unchanged.
+
 - **v1.0.0** (2026-12-11), commit `7a5d773222068d32ae0d7da926d551374e772e32`: first hosted
   release. Same code as the inline Global CSS v0.20.0 + footer v0.21.0.
+
+## Pre-hosting history (inline in Webflow)
+
+### Global CSS
+
+```
+v0.20.0 — Section 15: new Markets mark (Joseph): steel resting logo; the active arm fills
+         in with white + accent heat under the grain mask (same as the blobs), fade only,
+         no scaling. Old #ff6d04 heat vars removed from section 2. Footer v0.21.0.
+v0.19.2 — Grain halfway between v0.19.0 and v0.19.1 (Joseph): mask mean 0.69 (footer
+         v0.20.2), blobs 48/11%, cards 92/27%.
+v0.19.1 — Coarser-contrast blob grain (footer v0.20.1: sparser mask, mean 0.56 was 0.85),
+         so the strengths rise to keep the same overall glow: blobs 59/14%, cards 100/33%.
+v0.19.0 — One blob look: card heat (section 12) uses the blob colour and falloff, and
+         every blob gets the same grain (a script-made mask, --fabco-blob-grain; the
+         photo overlay grain is gone). Blobs 39/9% to offset the grain. Bubble button
+         content -3.25em (Joseph). Removed unused --fabco-blob-corner. Footer v0.20.0.
+v0.18.2 — Section 12: card heat reads --_color---accent (was #ff6d04) and is bigger
+         (140% × 160%, was 100% × 120%) and stronger for the lighter orange. Footer v0.19.1.
+v0.18.1 — Section 8: blobs read --_color---accent (was hardcoded #ff6d04 + peach), and
+         are a bit stronger for the lighter orange (tune --blob-core / --blob-mid).
+v0.18.0 — Joseph's cleanup list. Section 12: the heat is orange only (white and yellow
+         stops removed); card photos rest at scale 1.1 and settle to 1.0 on hover/focus;
+         a photo wrapper with data-card-hover-media can no longer be squashed by a
+         column flex card (min-height: min-content). Section 9: the 3D mark and its grain
+         sit at z-index 1 (was −1), above Joseph's PNG blob images (z 0 / −1) and under
+         the hero copy (.hero_sticky, z 2). No footer change (footer stays v0.17.2).
+v0.17.2 — Section 16: slider cards are never dimmed (Joseph). Footer code v0.17.2.
+v0.17.1 — Nav: the open panel's back layer ([data-nav-status="active"] .twostep-nav__back)
+         sits at inset 0em, not Osmo's -0.25em (Joseph). Mobile (767px and below) keeps
+         -1.25em. No footer change.
+v0.17.0 — New section 16: Capabilities slider (Joseph's Osmo CSS, moved here from the
+         Designer): dimmed / active cards and caption now read data-state="active" (was
+         the .active class) and wait for the script; hover only on real hover devices;
+         focus ring on the arrows; reduced-motion fallback. Footer code v0.17.0.
+v0.16.1 — Section 15 renamed for Markets: every data-cap-tabs… attribute is now
+         data-logo-tabs…, variables --logo-tabs-*. Same behaviour. Footer code v0.16.1.
+v0.16.0 — New section 15: logo tabs on Home (tab underline, panel drop/rise,
+         the mark's halftone ↔ solid arms). Footer code v0.16.0.
+v0.15.0 — New section 14: Osmo directional list hover (Joseph's CSS, moved here from the
+         Designer) plus a reduced-motion fallback. Footer code v0.15.0.
+v0.14.0 — New section 13: card arrow swap. On card hover/focus the arrow in
+         .card-arrow_wrapper leaves to the NE and a script-made copy follows in from
+         the SW. Footer code v0.14.0.
+v0.13.0 — New section 11: scroll reveals (data-reveal="lines" | "stagger") stay hidden
+         until the script sets them up, with a 3 s failsafe; never hidden in the
+         Designer or under reduced motion. New section 12: card hover from Figma
+         258:2916 (data-card-hover + data-card-hover-media): photo desaturates, heat
+         with grain rises from the corner the cursor came in from. Footer code v0.13.0.
+v0.12.0 — Nav: the open panel loses its rounded corners (the radius came from the
+         Webflow class .twostep-nav__back-bg, border-radius 0.5em). New section 10:
+         Joseph's bubble-arrow button hover, with a reduced-motion fallback.
+         Footer code v0.10.0 or later.
+v0.11.0 — Blobs are elements now, so they can bleed across sections: any div with
+         data-blob paints behind every section's content inside the page container
+         (which clips them sideways). The hero lost its own background, isolation and
+         overflow clip (that clip is what stopped the blob at the hero's edge). The
+         hero mark's size and position are CSS variables (--hero-mark-*), and the
+         desktop size came down from 40% to 34%. Needs footer code v0.10.0.
+v0.10.0 — Home hero is the light steel-mark hero (handoff 2026-12-02): corner blob
+         variable, hero background, grain layers and 3D canvas placement. Retired: the
+         heat mound, the SVG feTurbulence grain and the wordmark-drawing styles.
+         Needs footer code v0.9.0.
+v0.9.0 — Home hero is static (Joseph is redesigning it in Webflow): removed the sticky
+         screen, the scroll-rise spacer, the paper fill, the draw-in pre-hide and failsafe,
+         and the hero's min-height override, so the Designer sets the height. Kept: the
+         mound/grain placement and the drawing's strokes. Needs footer code v0.8.0.
+v0.8.0 — scaling, type and containers now live in Webflow, so the Designer shows exactly
+         what the live site renders. Removed here: the Osmo scaling block (now the Scale
+         variable collection on the Body tag) and every type size / line-height / tracking
+         rule (now the heading-* and text-* classes). Kept: margin reset, font smoothing,
+         text-wrap balance. Needs the Webflow changes made on 2026-12-02 (Scale collection,
+         type classes, container max-width) — they are already in the file.
+v0.7.0 — Home hero: heat mound (first piece of the shared heat/blob system), grain,
+         wordmark drawing sizing and strokes, sticky scroll rise into the intro.
+         Needs footer code v0.7.0+ (the script reveals the hero; without it the hero
+         shows after a 3 s failsafe with no animation).
+v0.6.0 — no nav flicker on page load: the nav paints dark straight away when the page
+         opens on a dark section, and nothing fades until the script is ready.
+v0.5.1 — quote icon in the nav fades with the theme (it switched instantly).
+v0.5.0 — nav closes with Osmo's easing again (the border fade had replaced the bar's
+         max-width transition); logo divider fades with the theme.
+v0.4.0 — dark nav bar takes Webflow's Dark mode (.theme-dark on .twostep-nav__bar)
+         for borders and corner icons; bar stays transparent.
+v0.3.0 — dark nav also covers .twostep-nav__top and .twostep-nav__toggle (the visible
+         bar); light nav is left to the Designer styles.
+v0.2.0 — nav theme matches the section under it (light by default, dark over
+         data-nav-theme="dark" sections). v0.1.0 — first version.
+```
+
+### Site script (footer)
+
+```
+v0.21.0 — Logo tabs: the new Markets mark (Joseph, 2026-12-11) has its arms on the
+  diagonals (top arm upper right, right arm lower right, and so on), so the pointer picks
+  an arm by quadrant instead of by side. Global CSS v0.20.0 (steel mark, grain heat).
+v0.20.2 — Blob grain halfway back (Joseph): { base 190, spread 97 }, mask mean 0.69.
+  Needs Global CSS v0.19.2.
+v0.20.1 — Stronger blob grain (Joseph): BLOB_GRAIN is { base 150, spread 130 }, a sparser
+  mask (mean 0.56, was 0.85). Needs Global CSS v0.19.1 (strengths raised to match).
+v0.20.0 — One grain for every blob: the card hover now makes an alpha noise tile,
+  --fabco-blob-grain, that Global CSS v0.19.0 uses as a mask on [data-blob] and the
+  card heat (was the photo overlay tile --fabco-card-grain). Needs Global CSS v0.19.0.
+v0.19.1 — Hero 3D mark: its orange (floor glow + heat light) is the Webflow accent
+  (--_color---accent, #f79520), read when the mark builds. Was a hardcoded #ff6d04.
+v0.19.0 — Animated gradient (Joseph, 2026-12-09; prototype: claude/code/fabco-gradient-prototype.html):
+  [data-gradient] gets a small WebGL shader behind its content: the brand orange rises
+  out of #161616 with grain. Made for the footer ([data-footer-parallax-inner]).
+  Defaults are GRADIENT, near the top of the script; data-gradient-* overrides them per
+  element. Pauses off-screen, still frame under reduced motion, CSS glow without WebGL.
+  No Global CSS change (Global CSS stays v0.18.0).
+v0.17.2 — Capabilities slider (Joseph, 2026-12-08): no card is dimmed any more, and a
+  card moving left now slides all the way off the screen instead of vanishing in the
+  left gutter (GSAP's loop helper wrapped cards at the container edge; it's replaced
+  by a smaller loop, createSliderLoop, that wraps a full card past the screen edge).
+  The current card is the first one in view on every breakpoint. Clicking a card that
+  is (or holds) a link follows the link. Needs Global CSS v0.17.2.
+v0.17.0 — Capabilities slider (Home; Osmo "draggable infinite GSAP slider", Joseph
+  2026-12-08): same data-slider / data-slider-button / data-slide-count attributes,
+  now built per Barba page and removed on leave (Joseph's DOMContentLoaded start-up,
+  resize listener and extra GSAP script tags are gone). Active card is
+  data-state="active" (was the .active class). Keyboard, screen reader and reduced
+  motion support; see initSliders. Footer loads Draggable + InertiaPlugin 3.15.0.
+  Needs Global CSS v0.17.0 (section 16).
+v0.16.2 — Card arrow swap also works when the arrow inside .card-arrow_wrapper has
+  another class (the Recent Work project card uses .card-arrow, an Embed): with no
+  .arrow-icon or data-card-arrow-icon, the wrapper's only child is the arrow. No CSS change.
+v0.16.1 — The tabs now show Markets (Joseph, 2026-12-04), so everything is renamed from
+  cap-tabs to logo-tabs (data-logo-tabs…, initLogoTabs). Same behaviour. Global CSS v0.16.1.
+v0.16.0 — Logo tabs (first built as "capability tabs") (Home, Figma 352:4832; motion after fabric.codebydennis.com):
+  [data-logo-tabs] pairs tabs, panels and the four arms of the mark by order. Hover
+  (mouse/pen) or click/tap a tab or an arm to switch; real ARIA tabs with arrow keys,
+  Home and End. Built per Barba page, removed on leave. Needs Global CSS v0.16.0
+  (section 15).
+v0.15.0 — Directional list hover (Osmo resource, Joseph 2026-12-04; Services list and
+  reused elsewhere): same data-directional-hover attributes and behaviour, now built
+  per Barba page and removed on leave, mouse/pen only (no stuck tile after a tap),
+  with a keyboard focus equivalent. Joseph's DOMContentLoaded start-up is gone.
+  Its CSS is Global CSS v0.15.0 section 14 (remove the Osmo CSS from the Designer).
+v0.14.0 — Card arrow swap (Joseph, 2026-12-04): on card hover/focus the NE arrow in
+  .card-arrow_wrapper flies out to the NE and a copy slides in from the SW behind
+  it. The script makes the copy, so the Designer needs no duplicate arrow. Needs
+  Global CSS v0.14.0 (section 13).
+v0.13.1 — Line reveal: ease out (power2.out), 1 s (Joseph, 2026-12-03). The reveal
+  settings moved to the top of the script, and any reveal can override them with
+  data-reveal-duration="1" and data-reveal-ease="power2.out" in the Designer.
+v0.13.0 — Site-wide micro-animations, all attribute-driven (Joseph, 2026-12-03):
+  data-reveal="lines"    headings/text: lines slide up out of a mask on scroll
+                         (SplitText, re-splits after font load and on resize)
+  data-reveal="stagger"  cards in a row (static or CMS list) fade up one by one
+  data-card-hover        card hover from Figma 258:2916: the photo desaturates
+                         and heat rises from the bottom corner on the side the
+                         cursor came in from (fine pointers; keyboard focus too)
+  Content above the fold plays as the page appears (after the transition panel);
+  everything else on scroll. Off under reduced motion. Needs Global CSS v0.13.0.
+v0.12.0 — Page changes: the nav no longer turns dark while the ink panel passes
+  behind it (Joseph, 2026-12-03). It keeps the old page's theme until the panel
+  has passed, then takes the new page's. To bring the dark switch back, add
+  data-nav-theme="dark" to [data-transition-panel] in the Designer.
+v0.11.0 — Global parallax (Joseph's, 2026-12-03), now per Barba page: same
+  data-parallax attributes, built for the incoming container in initPage and
+  reverted on leave (his DOMContentLoaded start-up is gone; Barba runs it).
+  Off under reduced motion. Needs Global CSS v0.12.0.
+v0.10.0 — The hero mark reads its size and position from CSS variables
+  (--hero-mark-size, --hero-mark-x, --hero-mark-y on the [data-hero-mark] div or
+  :root), so they're tuned in the Global CSS, not here. Needs Global CSS v0.11.0.
+v0.9.0 — Home hero: the 3D steel mark (Three.js r128, loaded only when the
+  page has [data-hero-mark], after the copy has painted). Wireframe draw-in,
+  steel fill, cursor turn, idle sway; grain generated in JS. Pauses offscreen
+  and in hidden tabs; destroyed (GPU memory freed) when Barba leaves the page.
+  Reduced motion: one still frame of the finished steel. No WebGL: the PNG
+  named in data-hero-mark-fallback, if set. The hero is light, so
+  the script no longer marks it dark for the nav. Needs Global CSS v0.10.0.
+v0.8.0 — Home hero is static (Joseph is redesigning it in Webflow): removed
+  the sticky screen, the rise, the torch draw-in and the mound's load flare.
+  Kept: the hero stays dark for the nav, and the drawing's line weights.
+  Needs Global CSS v0.9.0.
+v0.7.0 — Home hero: the heat mound ignites, a torch draws the wordmark
+  group by group, and on scroll the mound rises and turns white-hot into
+  the intro; the nav turns light at that hand-off (the hero switches its own
+  data-nav-theme). initPage takes a delay so the hero starts as the
+  transition panel clears. Needs Global CSS v0.7.0.
+v0.6.0 — Page-load flicker: the nav theme is set as soon as the script runs
+  (it used to wait for the fonts), then data-nav-ready turns the fades on two
+  frames later. Scroll checks before that point no longer force the nav light.
+v0.5.0 — Nav theme reads what is under the nav bar once per frame (position
+  check on scroll, resize and ScrollTrigger refresh) instead of ScrollTrigger
+  enter/leave toggles, so it can't flip back and forth within a frame or
+  during a refresh (the intermittent flicker).
+v0.4.0 — Dark nav also switches the Webflow Color variables to Dark mode by
+  adding .theme-dark to the nav bar (.twostep-nav__bar), so anything in the
+  bar styled with a Color variable (borders, .corner-icon) follows the theme.
+v0.3.0 — Nav theme is written to the nav itself ([data-twostep-nav]) when no
+  element carries data-theme-nav, which is how the Osmo nav comes. Footer
+  parallax reveal (Osmo) per page, cleaned up on every swap. Guard against
+  the script being pasted twice.
+v0.2.0 — FabCo nav theme: the nav matches the section under it. Light by
+  default (all pages are light); dark over data-nav-theme="dark" sections
+  (Home hero, site footer) and while the dark transition panel passes behind
+  it. During a page change the nav follows the panel, then lands on the theme
+  the next page shows at the top (e.g. dark when arriving on Home).
+v0.1.0 — Barba + Lenis + GSAP skeleton:
+  Osmo page transition boilerplate + Joseph's chosen panel transition,
+  Osmo two-step nav (once, outside Barba) with a11y, nav theme switch,
+  initPage(container) / killPage() lifecycle, head + SEO sync on every swap,
+  focus to the new H1, Webflow re-init, reduced motion throughout.
+```
