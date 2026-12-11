@@ -415,7 +415,7 @@ h1[tabindex="-1"]:focus { outline: none; }
    SIZE AND POSITION of the 3D mark (shares of the hero, read by the script on every
    resize). Edit these numbers to tune it; the no-WebGL PNG follows them too. */
 :root {
-  --hero-mark-size: 0.32;   /* width of the mark, share of the hero's width (was 0.40) */
+  --hero-mark-size: 0.25;   /* width of the mark, share of the hero's width (was 0.40) */
   --hero-mark-x: 0.20;      /* centre shifted right, share of the hero's width */
   --hero-mark-y: 0.06;      /* centre shifted up, share of the hero's height */
   --hero-mark-z: 1;         /* layer of the mark + grain: above blobs, under the copy (z 2) */
