@@ -1,20 +1,22 @@
-// Writes the Webflow paste copies into webflow/ for the version in package.json.
-// Run: node make-snippets.mjs <github-user>
+// Writes the Webflow paste copies for one pushed commit (jsDelivr serves any commit by its
+// full hash, and a commit's files never change, so the URL never needs cache clearing).
+// Run: node make-snippets.mjs <github-user> <full-commit-hash> <output-folder>
 import fs from "fs";
-const user = process.argv[2];
-if (!user) throw new Error("usage: node make-snippets.mjs <github-user>");
+const [user, ref, out] = process.argv.slice(2);
+if (!user || !/^[0-9a-f]{40}$/.test(ref || "") || !out) throw new Error("usage: node make-snippets.mjs <github-user> <full-commit-hash> <output-folder>");
+fs.mkdirSync(out, { recursive: true });
 const v = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
-const base = `https://cdn.jsdelivr.net/gh/${user}/fabco-site@v${v}/dist`;
+const base = `https://cdn.jsdelivr.net/gh/${user}/fabco-site@${ref}/dist`;
 const date = new Date().toISOString().slice(0, 10);
 
-fs.writeFileSync("webflow/css-embed.txt",
+fs.writeFileSync(`${out}/fabco-css-embed.txt`,
 `<!-- FABCO GLOBAL CSS · v${v} (${date}) · hosted on jsDelivr from github.com/${user}/fabco-site
      PASTE INTO: the Global CSS code embed (top of page-wrapper), replacing everything in it.
-     New release = change the version number in this link and in the footer script link. -->
+     New release = replace the code after "fabco-site@" in this link and in the footer script link. -->
 <link rel="stylesheet" href="${base}/fabco.min.css">
 `);
 
-fs.writeFileSync("webflow/footer.txt",
+fs.writeFileSync(`${out}/fabco-footer-hosted.txt`,
 `<!-- FABCO FOOTER CODE · v${v} (${date}) · site script hosted on jsDelivr from github.com/${user}/fabco-site
      PASTE INTO: Site settings > Custom code > Footer code, replacing everything there.
      Order matters: libraries, then Lenis (module), then the site script. -->
@@ -32,4 +34,4 @@ fs.writeFileSync("webflow/footer.txt",
 </script>
 <script src="${base}/fabco.min.js"></script>
 `);
-console.log("webflow/css-embed.txt + webflow/footer.txt for v" + v + " -> " + base);
+console.log(`v${v} -> ${base}`);
