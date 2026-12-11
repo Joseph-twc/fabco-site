@@ -1,7 +1,7 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.1.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.2.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
-// Loaded by Webflow from jsDelivr (dist/fabco.min.js), after the libraries in Footer code.
+// Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
 // Version history: RELEASES.md (pre-hosting history at the bottom).
 //
@@ -1468,7 +1468,7 @@
   const MARK = {
     depth: 0.30,       // extrusion depth, share of the mark's width
     bevel: 2.4,        // rounded edge that catches the highlights
-    size: 0.34,        // fallbacks only: the Global CSS sets --hero-mark-size/-x/-y
+    size: 0.25,        // fallbacks only: the Global CSS sets --hero-mark-size/-x/-y
     offsetX: 0.20,     // shift right, share of the hero's width
     offsetY: 0.06,     // shift up, share of the hero's height
     steel: 0x111111,   // light-background steel (study: one step lighter than dark)

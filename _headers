@@ -1,0 +1,5 @@
+# Cloudflare Pages response headers. no-cache = the browser checks for a newer copy on every
+# page load (a quick 304 when nothing changed), so a pushed edit shows on the next reload.
+/*
+  Cache-Control: public, no-cache
+  Access-Control-Allow-Origin: *

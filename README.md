@@ -1,7 +1,7 @@
 # fabco-site
 
-CSS and JS for the FabCo Webflow site (Fabco-V2). jsDelivr serves the files straight from
-this repo, so Webflow only holds two short tags instead of 100 KB of code.
+CSS and JS for the FabCo Webflow site (Fabco-V2). Cloudflare Pages builds and serves the files
+straight from this repo, so Webflow only holds a few short tags that never change.
 
 ## What lives where
 
@@ -9,42 +9,44 @@ this repo, so Webflow only holds two short tags instead of 100 KB of code.
 |---|---|
 | `src/fabco-global.css` | Global CSS, commented. Edit this. |
 | `src/fabco-global.js` | Site script (Barba, Lenis, GSAP, nav, reveals, slider, gradient...), commented. Edit this. |
-| `dist/fabco.min.css`, `dist/fabco.min.js` | Built files the site loads. Never edit by hand. |
-| `RELEASES.md` | Which commit is which version, and what changed. |
+| `build.mjs` | Cloudflare runs it on every push: minifies `src/` into `fabco.min.css` / `fabco.min.js`. |
+| `_headers` | Cache rule: browsers check for a newer copy on every page load. |
+| `RELEASES.md` | What changed, newest first. |
 
-Head code (rem-ratio script, font preloads, Lenis CSS) stays inline in Webflow: it must run
-before first paint.
+`dist/` is made by the build and is not in the repo. Head code (rem-ratio script, font
+preloads, Lenis CSS) stays inline in Webflow: it must run before first paint.
 
-## How Webflow points at a release
+## Branches = environments
 
-Each release is one commit. Webflow loads it by the commit's full hash:
+| Branch | Address | Loaded by |
+|---|---|---|
+| `staging` | `https://staging.fabco-site.pages.dev` | Webflow staging (`fabco-v2.webflow.io`) |
+| `main` | `https://fabco-site.pages.dev` | The custom domain (production), and the Designer preview |
 
-```
-https://cdn.jsdelivr.net/gh/Joseph-twc/fabco-site@<commit-hash>/dist/fabco.min.css
-https://cdn.jsdelivr.net/gh/Joseph-twc/fabco-site@<commit-hash>/dist/fabco.min.js
-```
+(If Cloudflare gave the project a different name, swap `fabco-site.pages.dev` for it.)
+Add `?fabco=main` or `?fabco=staging` to any page address to force one branch for that load.
 
-A commit's files never change, so there is no cache to clear, and staging and production
-each run exactly the release Webflow last published for them. Don't point Webflow at
-`@main`: jsDelivr would then send untested code to production on its own schedule.
-(A version tag such as `@v1.0.0` works the same way if you prefer to create tags on GitHub.)
+## Making a change (GitHub website, no tools needed)
 
-## Releasing a change
+1. Open the repo, switch the branch menu (top left) to **staging**.
+2. Open `src/fabco-global.css` (or `.js`), click the pencil, edit, then **Commit changes**.
+3. Wait about a minute (the build runs; the repo shows a yellow dot, then a green check),
+   then reload `fabco-v2.webflow.io`. No Webflow publish needed.
+4. Happy with it? Put it live: **Pull requests > New pull request**, base `main` <- compare
+   `staging`, **Create pull request**, **Merge pull request**. Production updates about a
+   minute later.
 
-1. Edit `src/`, bump `version` in `package.json`, add a line to `RELEASES.md`.
-2. `npm install && npm run build`, commit, push to `main`.
-3. `node make-snippets.mjs Joseph-twc <full-commit-hash> <folder>` writes the two paste copies.
-4. In Webflow, swap the hash in the CSS embed link and the footer script link (or paste the
-   new copies), publish to staging, test, then publish to production.
+A red ✗ instead of the green check means the build failed (usually a JS typo) and the old
+version keeps serving. Click the ✗ for the log.
 
 ## Rolling back
 
-Put the previous release's hash (from `RELEASES.md`) back in the two links and publish. Every
-old commit stays on jsDelivr. If jsDelivr itself is down, the GSAP/Barba/Lenis libraries
-(also on jsDelivr) are down too, so the site would break either way. The last fully inline
-paste copies (Global CSS v0.20.0, footer v0.21.0) are kept in the FabCo Dev project files.
+Cloudflare dashboard > Workers & Pages > fabco-site > Deployments: pick an earlier
+deployment of the branch and **Rollback**. Or revert the commit in GitHub. Before
+Cloudflare (v1.0.0, v1.1.0) jsDelivr served pinned commits; those URLs still work, see
+RELEASES.md.
 
 ## Debugging
 
-Swap `dist/fabco.min.js` for `src/fabco-global.js` (same hash) in the footer link to run the
-readable, commented script on staging.
+`https://staging.fabco-site.pages.dev/fabco-global.js` (and `.css`) are the readable,
+commented source files of that branch.

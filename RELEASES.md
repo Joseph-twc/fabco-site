@@ -1,8 +1,14 @@
 # Releases
 
-Newest first. The hash is the commit Webflow loads (see README).
+Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
+v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
-- **v1.1.0** (2026-12-11), commit `8eb0d7259d44aca0721f81b62f2c6dc01a0192e3` (not yet pasted into Webflow; rides along with the next real change):
+- **v1.2.0** (2026-12-11): hosting moved from jsDelivr to Cloudflare Pages (staging branch
+  for *.webflow.io, main for the custom domain; Webflow tags paste once). dist/ is now built
+  by Cloudflare and no longer committed. Hero mark desktop width --hero-mark-size 0.25 (was
+  0.34; Joseph). Includes the v1.1.0 cleanup.
+
+- **v1.1.0** (2026-12-11), commit `8eb0d7259d44aca0721f81b62f2c6dc01a0192e3` (never pasted on its own; shipped inside v1.2.0):
   cleanup. Removed CSS for .twostep-nav__bar__bg and --animation-default-half /
   --duration-default-half (not used by the site or the Webflow stylesheet). Moved the version
   history out of the source headers into this file. Site behaviour unchanged.
