@@ -2,7 +2,7 @@
 
 Newest first. The hash is the commit Webflow loads (see README).
 
-- **v1.1.0** (2026-12-11, not yet pasted into Webflow; rides along with the next real change):
+- **v1.1.0** (2026-12-11), commit `8eb0d7259d44aca0721f81b62f2c6dc01a0192e3` (not yet pasted into Webflow; rides along with the next real change):
   cleanup. Removed CSS for .twostep-nav__bar__bg and --animation-default-half /
   --duration-default-half (not used by the site or the Webflow stylesheet). Moved the version
   history out of the source headers into this file. Site behaviour unchanged.
