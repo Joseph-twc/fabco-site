@@ -1,0 +1,9 @@
+{
+  "name": "fabco-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FabCo Webflow site CSS and JS, served by jsDelivr from version tags.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "lightningcss": "1.28.2", "terser": "5.36.0" }
+}

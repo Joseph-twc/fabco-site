@@ -1,0 +1,4 @@
+<!-- FABCO GLOBAL CSS · v1.0.0 (2026-12-11) · hosted on jsDelivr from github.com/Joseph-twc/fabco-site
+     PASTE INTO: the Global CSS code embed (top of page-wrapper), replacing everything in it.
+     New release = change the version number in this link and in the footer script link. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Joseph-twc/fabco-site@v1.0.0/dist/fabco.min.css">

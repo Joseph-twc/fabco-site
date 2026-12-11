@@ -1,0 +1,934 @@
+/*
+  FABCO — GLOBAL CSS  v0.20.0 (2026-12-11)
+  v0.20.0 — Section 15: new Markets mark (Joseph): steel resting logo; the active arm fills
+           in with white + accent heat under the grain mask (same as the blobs), fade only,
+           no scaling. Old #ff6d04 heat vars removed from section 2. Footer v0.21.0.
+  v0.19.2 — Grain halfway between v0.19.0 and v0.19.1 (Joseph): mask mean 0.69 (footer
+           v0.20.2), blobs 48/11%, cards 92/27%.
+  v0.19.1 — Coarser-contrast blob grain (footer v0.20.1: sparser mask, mean 0.56 was 0.85),
+           so the strengths rise to keep the same overall glow: blobs 59/14%, cards 100/33%.
+  v0.19.0 — One blob look: card heat (section 12) uses the blob colour and falloff, and
+           every blob gets the same grain (a script-made mask, --fabco-blob-grain; the
+           photo overlay grain is gone). Blobs 39/9% to offset the grain. Bubble button
+           content -3.25em (Joseph). Removed unused --fabco-blob-corner. Footer v0.20.0.
+  v0.18.2 — Section 12: card heat reads --_color---accent (was #ff6d04) and is bigger
+           (140% × 160%, was 100% × 120%) and stronger for the lighter orange. Footer v0.19.1.
+  v0.18.1 — Section 8: blobs read --_color---accent (was hardcoded #ff6d04 + peach), and
+           are a bit stronger for the lighter orange (tune --blob-core / --blob-mid).
+  v0.18.0 — Joseph's cleanup list. Section 12: the heat is orange only (white and yellow
+           stops removed); card photos rest at scale 1.1 and settle to 1.0 on hover/focus;
+           a photo wrapper with data-card-hover-media can no longer be squashed by a
+           column flex card (min-height: min-content). Section 9: the 3D mark and its grain
+           sit at z-index 1 (was −1), above Joseph's PNG blob images (z 0 / −1) and under
+           the hero copy (.hero_sticky, z 2). No footer change (footer stays v0.17.2).
+  v0.17.2 — Section 16: slider cards are never dimmed (Joseph). Footer code v0.17.2.
+  v0.17.1 — Nav: the open panel's back layer ([data-nav-status="active"] .twostep-nav__back)
+           sits at inset 0em, not Osmo's -0.25em (Joseph). Mobile (767px and below) keeps
+           -1.25em. No footer change.
+  v0.17.0 — New section 16: Capabilities slider (Joseph's Osmo CSS, moved here from the
+           Designer): dimmed / active cards and caption now read data-state="active" (was
+           the .active class) and wait for the script; hover only on real hover devices;
+           focus ring on the arrows; reduced-motion fallback. Footer code v0.17.0.
+  v0.16.1 — Section 15 renamed for Markets: every data-cap-tabs… attribute is now
+           data-logo-tabs…, variables --logo-tabs-*. Same behaviour. Footer code v0.16.1.
+  v0.16.0 — New section 15: logo tabs on Home (tab underline, panel drop/rise,
+           the mark's halftone ↔ solid arms). Footer code v0.16.0.
+  v0.15.0 — New section 14: Osmo directional list hover (Joseph's CSS, moved here from the
+           Designer) plus a reduced-motion fallback. Footer code v0.15.0.
+  v0.14.0 — New section 13: card arrow swap. On card hover/focus the arrow in
+           .card-arrow_wrapper leaves to the NE and a script-made copy follows in from
+           the SW. Footer code v0.14.0.
+  v0.13.0 — New section 11: scroll reveals (data-reveal="lines" | "stagger") stay hidden
+           until the script sets them up, with a 3 s failsafe; never hidden in the
+           Designer or under reduced motion. New section 12: card hover from Figma
+           258:2916 (data-card-hover + data-card-hover-media): photo desaturates, heat
+           with grain rises from the corner the cursor came in from. Footer code v0.13.0.
+  v0.12.0 — Nav: the open panel loses its rounded corners (the radius came from the
+           Webflow class .twostep-nav__back-bg, border-radius 0.5em). New section 10:
+           Joseph's bubble-arrow button hover, with a reduced-motion fallback.
+           Footer code v0.10.0 or later.
+  v0.11.0 — Blobs are elements now, so they can bleed across sections: any div with
+           data-blob paints behind every section's content inside the page container
+           (which clips them sideways). The hero lost its own background, isolation and
+           overflow clip (that clip is what stopped the blob at the hero's edge). The
+           hero mark's size and position are CSS variables (--hero-mark-*), and the
+           desktop size came down from 40% to 34%. Needs footer code v0.10.0.
+  v0.10.0 — Home hero is the light steel-mark hero (handoff 2026-12-02): corner blob
+           variable, hero background, grain layers and 3D canvas placement. Retired: the
+           heat mound, the SVG feTurbulence grain and the wordmark-drawing styles.
+           Needs footer code v0.9.0.
+  v0.9.0 — Home hero is static (Joseph is redesigning it in Webflow): removed the sticky
+           screen, the scroll-rise spacer, the paper fill, the draw-in pre-hide and failsafe,
+           and the hero's min-height override, so the Designer sets the height. Kept: the
+           mound/grain placement and the drawing's strokes. Needs footer code v0.8.0.
+  v0.8.0 — scaling, type and containers now live in Webflow, so the Designer shows exactly
+           what the live site renders. Removed here: the Osmo scaling block (now the Scale
+           variable collection on the Body tag) and every type size / line-height / tracking
+           rule (now the heading-* and text-* classes). Kept: margin reset, font smoothing,
+           text-wrap balance. Needs the Webflow changes made on 2026-12-02 (Scale collection,
+           type classes, container max-width) — they are already in the file.
+  v0.7.0 — Home hero: heat mound (first piece of the shared heat/blob system), grain,
+           wordmark drawing sizing and strokes, sticky scroll rise into the intro.
+           Needs footer code v0.7.0+ (the script reveals the hero; without it the hero
+           shows after a 3 s failsafe with no animation).
+  v0.6.0 — no nav flicker on page load: the nav paints dark straight away when the page
+           opens on a dark section, and nothing fades until the script is ready.
+  v0.5.1 — quote icon in the nav fades with the theme (it switched instantly).
+  v0.5.0 — nav closes with Osmo's easing again (the border fade had replaced the bar's
+           max-width transition); logo divider fades with the theme.
+  v0.4.0 — dark nav bar takes Webflow's Dark mode (.theme-dark on .twostep-nav__bar)
+           for borders and corner icons; bar stays transparent.
+  v0.3.0 — dark nav also covers .twostep-nav__top and .twostep-nav__toggle (the visible
+           bar); light nav is left to the Designer styles.
+  v0.2.0 — nav theme matches the section under it (light by default, dark over
+           data-nav-theme="dark" sections). v0.1.0 — first version.
+  PASTE INTO: the Embed inside the "Global CSS" component (place the component at the top of
+  every page, or in the page wrapper), replacing everything in it.
+
+  Source of truth: claude/code/fabco-global.css in the FabCo Dev project.
+  Edit that file, never this embed directly.
+
+  Webflow owns the design system: scaling, colors, spacing, type and layout are Webflow
+  variables and classes. This file only reads the variables, never redefines them:
+    Scale  → --_scale---font: the Osmo fluid font size, one mode per breakpoint
+             (bound to the Body tag; multiplied by --size-rem-ratio from the head script)
+    Color  → --_color---bg-primary, --_color---text-primary, --_color---accent …
+             (Base mode = light, "Dark" mode is applied by the .theme-dark class)
+    Space  → --_space---gutter (4em), --_space---gap (1.5em), --_space---section-*,
+             --_space---container-max (90em), -medium (64em), -text (46.25em)
+    Type   → --_type---font-sans, --_type---size-display-xl … --_type---size-button
+  Classes in Webflow: heading-display-xl, heading-display, heading-h1 … heading-h5,
+  text-body-l|m|s|xs, text-label, text-button, container, max-width-medium, max-width-text,
+  section, grid-4, span-*, theme-dark, dev-grid.
+
+  Contains:
+    1. (moved to Webflow: Scale variable collection)
+    2. Fixed brand primitives + heat ramp (gradient stops only)
+    3. Base type resets (sizes and rhythm are Webflow classes)
+    4. Slim scrollbar
+    5. Osmo two-step nav + nav theme switch (kept: same Osmo nav as TWC-26)
+    6. Osmo underline link
+    7. Accessibility helpers + reduced motion
+    8. Heat: blobs (data-blob elements, used site-wide, can cross sections)
+    9. Home hero: steel mark (background, grain layers, 3D canvas)
+   10. Buttons: bubble arrow hover
+   11. Scroll reveals (lines, card stagger)
+   12. Card hover: heat from the cursor side
+   13. Card arrow swap
+   14. Directional list hover (Osmo)
+   15. Logo tabs (Home Markets)
+   16. Capabilities slider (Osmo)
+*/
+/* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
+/* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
+   Mobile landscape / Mobile portrait, bound to their breakpoints) on the Body tag's font size.
+   Same maths as Osmo: 1440 → 16px, 834 → 16px, 550 → 16px, 390 → 16px at the design widths,
+   clamped at 992–1920 / 768–991 / 480–767 / 320–479. Don't re-add it here: two sources
+   means the Designer and the live site can disagree again. */
+
+/* ------------------------- 2. Brand primitives + heat ramp -------------------------  */
+/* Fixed values that must NOT flip with light/dark mode (the semantic Webflow variables do).
+   Use these where a color has to stay the same on every background, e.g. the nav's own theme. */
+:root {
+  --fabco-ink: #161616;     /* near-black */
+  --fabco-paper: #f9f8f7;   /* off-white */
+}
+
+/* ------------------------- 3. Base type resets -------------------------  */
+/* Every size, line-height, weight and tracking is a Webflow class (Figma text style →
+   class: Display XL → heading-display-xl … Label → text-label, Button → text-button).
+   Give every heading and paragraph one of those classes; the style panel then shows the
+   real values. Only things Webflow's style panel can't express stay here.
+   Ems compound: only text elements change font-size. Never set font-size on
+   sections, grids or cards, or their padding and gap drift off the grid. */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Safety net for headings or paragraphs that have no class yet (Webflow's defaults add
+   20px / 10px margins). The type classes set these margins to 0 themselves. */
+h1, h2, h3, h4, h5, h6, p, blockquote, figure { margin-top: 0; margin-bottom: 0; }
+
+/* Centred statements and display headings */
+.text-balance, .heading-display-xl, .heading-display, .heading-h1 { text-wrap: balance; }
+
+/* Numbered lists */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* ------------------------- 4. Slim scrollbar (replaces Osmo's hidden one) -------------------------  */
+/* Visible, so visitors can see page length and position, but quiet. A semi-transparent
+   mid-grey reads on both the off-white pages and the dark sections. */
+html {
+  scrollbar-width: thin;                                   /* Firefox, Chrome 121+ */
+  scrollbar-color: rgba(128, 128, 128, 0.5) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }           /* Safari, older Chrome */
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(128, 128, 128, 0.5);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(128, 128, 128, 0.75); }
+
+/* ------------------------- 5. Two-step Navigation by Osmo -------------------------  */
+/* Kept from TWC-26 unchanged except the theme colors (now FabCo's ink and paper).
+   Re-check every selector against the FabCo nav once it is built: the FabCo bar holds
+   the logo, the orange quote cell and the menu toggle, with no text links. */
+[data-twostep-nav] {
+  --cubic-default: cubic-bezier(0.625, 0.05, 0, 1);
+  --animation-ease: 0.2s ease;
+  --duration-default: 0.5s;
+  --duration-default-long: 0.75s;
+  --duration-default-half: 0.25s;
+  --animation-default: var(--duration-default) var(--cubic-default);
+  --animation-default-long: var(--duration-default-long) var(--cubic-default);
+  --animation-default-half: var(--duration-default-half) var(--cubic-default);
+}
+
+/* Menu button */
+.twostep-nav__toggle-bar {
+  transition: transform var(--animation-default);
+  transform: translateY(-0.25em) rotate(0.001deg);
+}
+.twostep-nav__toggle:hover .twostep-nav__toggle-bar {
+  transform: translateY(0.25em) rotate(0.001deg);
+}
+.twostep-nav__toggle .twostep-nav__toggle-bar:nth-child(2) {
+  transform: translateY(0.15em) rotate(0.001deg);
+}
+.twostep-nav__toggle:hover .twostep-nav__toggle-bar:nth-child(2) {
+  transform: translateY(-0.15em) rotate(0.001deg);
+}
+[data-nav-status="active"] .twostep-nav__toggle .twostep-nav__toggle-bar {
+  transform: translateY(0em) rotate(45deg);
+}
+[data-nav-status="active"] .twostep-nav__toggle .twostep-nav__toggle-bar:nth-child(2) {
+  transform: translateY(0em) rotate(-45deg);
+}
+
+/* Page dark overlay */
+.twostep-nav__bg {
+  transition: opacity var(--animation-default), visibility var(--animation-default);
+}
+[data-nav-status="active"] .twostep-nav__bg {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Inner bar grow. The border-color part is FabCo's nav theme fade. Keep both in
+   these two rules: a separate transition rule on .twostep-nav__bar replaces the
+   max-width one and the bar snaps shut on close (fixed in v0.5.0). */
+.twostep-nav__bar {
+  transition: max-width var(--animation-default-long) 0.2s, border-color 0.45s var(--cubic-default);
+}
+[data-nav-status="active"] .twostep-nav__bar {
+  transition: max-width var(--animation-default) 0s, border-color 0.45s var(--cubic-default);
+  max-width: 100%;
+}
+
+/* Thin line in nav bar */
+.twostep-nav__top-line {
+  transition: all var(--animation-default) 0s;
+  opacity: 0;
+}
+[data-nav-status="active"] .twostep-nav__top-line {
+  transition: all var(--animation-default) 0.1s;
+  opacity: 1;
+}
+@media screen and (max-width: 767px) {
+  .twostep-nav__top-line {
+    inset: auto 1em -0.5em;
+  }
+  [data-nav-status="active"] .twostep-nav__top-line {
+    transition: all var(--animation-default) 0.2s;
+    inset: auto 0em -0.5em;
+  }
+}
+
+/* Nav bar background */
+.twostep-nav__bar__bg,
+[data-nav-status="active"] .twostep-nav__back-bg {
+  transition: background-color var(--animation-ease);
+}
+.twostep-nav__back {
+  transition: all var(--animation-default);
+  inset: 0em;
+}
+/* Joseph, 2026-12-08: 0em on purpose (Osmo's value was -0.25em). Don't restore it. */
+[data-nav-status="active"] .twostep-nav__back {
+  inset: 0em;
+}
+@media screen and (max-width: 767px) {
+  [data-nav-status="active"] .twostep-nav__back {
+    inset: -1.25em;
+  }
+}
+
+/* Nav bottom */
+.twostep-nav__bottom {
+  transition: grid-template-rows var(--animation-default) 0s;
+}
+[data-nav-status="active"] .twostep-nav__bottom {
+  transition: grid-template-rows var(--animation-default-long) 0.25s;
+  grid-template-rows: 1fr;
+}
+@media screen and (max-width: 767px) {
+  .twostep-nav__bottom {
+    transition: grid-template-rows var(--animation-default) 0s, transform var(--animation-default) 0s;
+    transform: translateY(-0.625em);
+  }
+  [data-nav-status="active"] .twostep-nav__bottom {
+    transition: grid-template-rows var(--animation-default-long) 0.25s, transform var(--animation-default) 0.25s;
+    transform: translateY(0em);
+  }
+}
+
+/* Nav columns reveal */
+.twostep-nav__bottom-row > * {
+  transition: all var(--animation-default) 0s;
+  transform: translateY(2em);
+  opacity: 0;
+}
+.twostep-nav__bottom-row > *:nth-child(2) {
+  transition-delay: 0.075s;
+}
+[data-nav-status="active"] .twostep-nav__bottom-row > * {
+  transition: all var(--animation-default-long) 0.5s;
+  transform: translateY(0em);
+  opacity: 1;
+}
+[data-nav-status="active"] .twostep-nav__bottom-row > *:nth-child(2) {
+  transition-delay: 0.575s;
+}
+
+/* Nav theme switch (FabCo: the nav matches the section under it) */
+/* Light is the nav as styled in the Designer (white bar, ink logo): no overrides here,
+   so change the light look in Webflow. Dark is defined only here: the script puts
+   data-theme-nav="dark" on the nav while a section tagged data-nav-theme="dark"
+   (Home hero, site footer) or the transition panel sits under the bar.
+   The attribute selector outranks the Designer's single classes, so the Designer
+   background colors can stay as they are. */
+.twostep-nav__back-bg,
+.twostep-nav__top,
+.twostep-nav__toggle {
+  transition: background-color 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+/* Only the logo fades its color. Don't add a transition to .twostep-nav__bottom:
+   it would replace Osmo's open/close height animation on the menu panel. */
+.twostep-nav__logo-svg {
+  transition: color 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+.twostep-nav__toggle-bar {
+  transition: transform var(--animation-default), background-color 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+/* Dark mode variables (borders, --_color---corner-icon) come from .theme-dark, which the
+   script adds to the bar. The bar stays transparent: the layers inside it paint the bar. */
+.twostep-nav__bar.theme-dark { background-color: transparent; }
+/* (The bar's border fade lives in the "Inner bar grow" rules above.) */
+.twostep-nav__bar .corner-icon { transition: color 0.45s cubic-bezier(0.625, 0.05, 0, 1); }
+.twostep-nav__logo { transition: border-color 0.45s cubic-bezier(0.625, 0.05, 0, 1); }
+/* The quote icon in the orange cell takes its color from the bar, which switches
+   instantly with .theme-dark: fade it with everything else (v0.5.1). */
+.twostep-nav__bar .nav-cta-icon { transition: color 0.45s cubic-bezier(0.625, 0.05, 0, 1); }
+/* Each dark rule has a second selector for the first paint, before the script has run:
+   when the page's first section is tagged data-nav-theme="dark" (Home hero), the nav
+   starts dark instead of starting light and fading (the page-load flicker, v0.6.0). */
+[data-theme-nav="dark"] .twostep-nav__back-bg,
+[data-theme-nav="dark"] .twostep-nav__top,
+[data-theme-nav="dark"] .twostep-nav__toggle,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__back-bg,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__top,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__toggle { background-color: var(--fabco-ink); }
+[data-theme-nav="dark"] .twostep-nav__logo-svg,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__logo-svg { color: var(--fabco-paper); }
+[data-theme-nav="dark"] .twostep-nav__toggle-bar,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__toggle-bar { background-color: var(--fabco-paper); }
+[data-theme-nav="dark"] .twostep-nav__top-line,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__top-line { background-color: rgba(249, 248, 247, 0.15); }
+[data-theme-nav="dark"] .twostep-nav__bottom,
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__bottom { color: var(--fabco-paper); }
+/* First paint only: the script's .theme-dark isn't on the bar yet, so set the Dark mode
+   values that the bar uses here. Keep in sync with the Color collection's Dark mode
+   (border-default #3a3a3a, corner-icon #5A5A5A, text-primary #f9f8f7). */
+body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-twostep-nav]:not([data-theme-nav]) .twostep-nav__bar {
+  --_color---border-default: #3a3a3a;
+  --_color---corner-icon: #5A5A5A;
+  --_color---text-primary: #f9f8f7;
+  color: #f9f8f7;
+}
+/* No fades until the script has set the first theme (it adds data-nav-ready two frames later) */
+[data-twostep-nav]:not([data-nav-ready]),
+[data-twostep-nav]:not([data-nav-ready]) * { transition: none !important; }
+/* The orange quote cell stays orange in both states. */
+
+/* ------------------------- 6. Underline Link by Osmo -------------------------  */
+[data-underline-link] {
+  text-decoration: none;
+  position: relative;
+}
+[data-underline-link]::before {
+  content: "";
+  position: absolute;
+  bottom: -0.0625em;
+  left: 0;
+  width: 100%;
+  height: 0.1em;
+  background-color: currentColor;
+  transition: transform 0.735s cubic-bezier(0.625, 0.05, 0, 1);
+  transform-origin: right;
+  transform: scaleX(0) rotate(0.001deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-hover]:hover [data-underline-link]::before,
+  [data-underline-link]:hover::before {
+    transform-origin: left;
+    transform: scaleX(1) rotate(0.001deg);
+  }
+}
+/* Keyboard users get the same underline when a link has focus */
+[data-underline-link]:focus-visible::before {
+  transform-origin: left;
+  transform: scaleX(1) rotate(0.001deg);
+}
+
+/* ------------------------- 7. Accessibility helpers -------------------------  */
+/* After a page transition, the script moves focus to the new page's H1 so screen readers
+   announce it. This hides the focus ring on that programmatic focus only. */
+h1[tabindex="-1"]:focus { outline: none; }
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+/* Open nav: square panel. The 0.5em radius is set on the Webflow class
+   .twostep-nav__back-bg (Osmo default); this overrides it only while the nav is open.
+   To drop it everywhere instead, set Radius to 0 on that class in the Designer. */
+[data-nav-status="active"] .twostep-nav__back-bg { border-radius: 0; }
+
+/* Reduced motion: stop CSS-driven nav and link animations as well */
+@media (prefers-reduced-motion: reduce) {
+  [data-twostep-nav] *,
+  .twostep-nav__back-bg,
+  [data-underline-link]::before {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+/* ------------------------- 8. Heat: blobs -------------------------  */
+/* One soft orange blob, the same values everywhere
+   (Joseph, 2026-12-02: "a perfect hint of color that won't distract from the content").
+   It fades to transparent, never to a hard colour, so it sits on any light ground.
+
+   HOW TO USE (Designer): add an empty Div Block anywhere on the page with the attribute
+   data-blob (no value) and aria-hidden = true. Give it a class that sets its position
+   (top/left/right/bottom), width and height — the gradient fills that box as an ellipse
+   and is fully transparent at 70% of the way to the edge, so the visible glow is
+   smaller than the box. Use % or em, not px.
+   - It is positioned against the nearest positioned parent (a section set to
+     position: relative), or the page container if there is none.
+   - It paints behind the content of EVERY section, so it can cross section edges,
+     but only shows through sections with no background colour (a section with a
+     background, like the footer, covers it).
+   - The page container clips it left and right, so it never adds sideways scroll.
+   - Presets: data-blob="hero" (the Home hero's corner blob, bleeding into the intro).
+   - Grain: the script hands a noise tile to --fabco-blob-grain, used as a mask, so the
+     orange itself is gritty and the page around it stays clean. Card heat (section 12)
+     shares the colour, strength and grain. */
+:root {
+  /* Colour = the Webflow accent. TUNE strength: --blob-core (centre), --blob-mid (45% ring).
+     The grain mask (BLOB_GRAIN in the site script) averages 0.69, so these read ~0.69× as
+     strong: change the grain, change these by the same ratio. */
+  --blob-core: 48%;
+  --blob-mid: 11%;
+  --blob-stops:
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--blob-core), transparent),
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--blob-mid), transparent) 45%,
+    transparent 70%;
+}
+/* The page container is the one stacking context for blobs and the hero mark: they sit
+   at negative z-index in it, above the page colour and under all content. */
+[data-barba="container"] {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;   /* clip, not hidden: no scroll container, so sticky still works */
+  /* The grain's overlay blend only sees what is inside this container, so the page
+     colour has to be painted here too (without it the grain turns the hero grey). */
+  background-color: var(--fabco-paper);
+}
+[data-blob] {
+  position: absolute;
+  z-index: -2;        /* under the hero mark and grain (z 1, section 9) */
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--blob-stops));
+}
+[data-blob],
+[data-card-hover-media]::before {
+  -webkit-mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+  mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+}
+/* Same blob as the old hero background (70% × 60% ellipse centred at 76% / 88%), now
+   free to run past the hero's bottom edge into the next section. */
+[data-blob="hero"] {
+  left: 6%;
+  top: 28%;
+  width: 140%;
+  height: 120%;
+}
+
+/* ------------------------- 9. Home hero: steel mark -------------------------  */
+/* Source of truth: claude/code/fabco-steel-mark-study.html (Light background).
+   Markup: section[data-hero] (light; no data-nav-theme) with one empty
+   div[data-hero-mark] anywhere inside it. The script fills that div with two grain
+   layers and the 3D canvas. Height, layout, type and spacing are the Designer's.
+   Stacking (v0.18.0): everything in [data-hero-mark] sits at z-index 1 in the page
+   container's stacking context (section 8): over the page colour, the data-blob divs
+   (−2) and Joseph's PNG blob images (z 0 or −1), so the blobs never cover the mark.
+   The hero COPY must therefore sit in a positioned wrapper at z-index 2 or more (today
+   .hero_sticky: relative, z 2); copy without one would slide under the mark.
+   The hero must NOT make its own stacking context (no isolation, z-index,
+   transform, filter or opacity < 1), or blobs can't show through it.
+   TUNE: --hero-mark-z (below) if a new layer needs to go over or under the mark.
+   The hero has no background of its own: the page colour shows through.
+
+   SIZE AND POSITION of the 3D mark (shares of the hero, read by the script on every
+   resize). Edit these numbers to tune it; the no-WebGL PNG follows them too. */
+:root {
+  --hero-mark-size: 0.34;   /* width of the mark, share of the hero's width (was 0.40) */
+  --hero-mark-x: 0.20;      /* centre shifted right, share of the hero's width */
+  --hero-mark-y: 0.06;      /* centre shifted up, share of the hero's height */
+  --hero-mark-z: 1;         /* layer of the mark + grain: above blobs, under the copy (z 2) */
+}
+@media (max-width: 799px) {
+  :root {
+    --hero-mark-size: 0.9;
+    --hero-mark-x: 0;
+    --hero-mark-y: 0.12;
+  }
+}
+[data-hero] {
+  position: relative;
+}
+[data-hero-mark] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;   /* the cursor turn listens on the window, so links stay clickable */
+}
+[data-hero-mark] > * {
+  position: absolute;
+  inset: 0;
+  z-index: var(--hero-mark-z, 1);
+  width: 100%;
+  height: 100%;
+}
+[data-hero-mark-canvas] { display: block; }
+/* Grain: JS-generated mid-grey tiles (mean 128), so overlay adds grit without lightening.
+   Tile sizes are texture pixels, not layout, so px is right here. */
+[data-hero-grain] {
+  mix-blend-mode: overlay;
+  /* fade out at the bottom so the grain has no hard edge where the blob runs on */
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+[data-hero-grain="fine"] { opacity: 0.45; }
+[data-hero-grain="coarse"] { opacity: 0.25; image-rendering: pixelated; }
+/* The canvas fades in, so nothing pops if Three.js arrives late */
+[data-hero-mark-canvas] { opacity: 0; transition: opacity 0.4s linear; }
+[data-hero-mark-ready] [data-hero-mark-canvas] { opacity: 1; }
+/* No-WebGL fallback: a transparent PNG of the mark, placed by the same variables */
+[data-hero-mark] > [data-hero-mark-fallback-img] {
+  inset: auto;
+  left: calc((0.5 + var(--hero-mark-x)) * 100%);
+  top: calc((0.5 - var(--hero-mark-y)) * 100%);
+  width: calc(var(--hero-mark-size) * 100%);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* ------------------------- 10. Buttons: bubble arrow -------------------------  */
+/* Joseph's hover (2026-12-03): the label slides right as the arrow grows in from the
+   left; the duplicate arrow on the right shrinks away and the arrow turns 45°.
+   Markup (classes from the Webflow build): .btn-bubble-arrow >
+   .btn-bubble-arrow__arrow (+ .is--duplicate) > .btn-bubble-arrow__arrow-svg,
+   and .btn-bubble-arrow__content. Distances are in em, so they scale with the button.
+   rotate(0.001deg) keeps the transforms on the GPU so the text doesn't jitter. */
+.btn-bubble-arrow__content {
+  transition: transform 0.735s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
+  transform: translateX(-3.25em) rotate(0.001deg);
+}
+.btn-bubble-arrow__arrow {
+  transition: transform 0.735s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
+  transform: scale(0) rotate(0.001deg);
+  transform-origin: left;
+}
+.btn-bubble-arrow__arrow-svg {
+  transition: transform 0.735s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
+  transform: rotate(0.001deg);
+}
+.btn-bubble-arrow__arrow.is--duplicate {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  transform: scale(1) rotate(0.001deg);
+  transform-origin: right;
+}
+/* Hover (fine pointers only, so a tap on touch doesn't leave it stuck half-way) and
+   keyboard focus get the same state */
+@media (hover: hover) and (pointer: fine) {
+  .btn-bubble-arrow:hover .btn-bubble-arrow__content { transform: translateX(0em) rotate(0.001deg); }
+  .btn-bubble-arrow:hover .btn-bubble-arrow__arrow-svg { transform: rotate(-45deg); }
+  .btn-bubble-arrow:hover .btn-bubble-arrow__arrow { transform: scale(1) rotate(0.001deg); }
+  .btn-bubble-arrow:hover .btn-bubble-arrow__arrow.is--duplicate { transform: scale(0) rotate(0.001deg); }
+}
+.btn-bubble-arrow:focus-visible .btn-bubble-arrow__content { transform: translateX(0em) rotate(0.001deg); }
+.btn-bubble-arrow:focus-visible .btn-bubble-arrow__arrow-svg { transform: rotate(-45deg); }
+.btn-bubble-arrow:focus-visible .btn-bubble-arrow__arrow { transform: scale(1) rotate(0.001deg); }
+.btn-bubble-arrow:focus-visible .btn-bubble-arrow__arrow.is--duplicate { transform: scale(0) rotate(0.001deg); }
+/* Reduced motion: the hover state still changes, but instantly, with no slide */
+@media (prefers-reduced-motion: reduce) {
+  .btn-bubble-arrow__content,
+  .btn-bubble-arrow__arrow,
+  .btn-bubble-arrow__arrow-svg { transition: none; }
+}
+/* ------------------------- 11. Scroll reveals -------------------------  */
+/* data-reveal="lines" (headings, text, Rich Text) and data-reveal="stagger" (the element
+   holding the cards) are animated by the site script (footer code v0.13.0+, initReveals).
+   They are hidden only until the script has split/prepared them, so there's no flash of
+   the finished text first. If the script never runs, the failsafe shows them after 3 s.
+   Not hidden: in the Designer canvas (html.wf-design-mode) or under reduced motion. */
+@keyframes fabco-reveal-failsafe { to { visibility: visible; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.wf-design-mode) [data-reveal]:not([data-reveal-ready]) {
+    visibility: hidden;
+    animation: fabco-reveal-failsafe 0s linear 3s forwards;
+  }
+}
+/* SplitText line masks: a little room under each line so descenders (g, p, y) aren't
+   clipped by the mask, taken back with a negative margin so the spacing is unchanged. */
+[data-reveal="lines"] .fabco-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* ------------------------- 12. Card hover: heat from the cursor side -------------------------  */
+/* Figma 258:2916 "Photo card hover · heat enters from the cursor side": the photo
+   desaturates; a soft molten spot (smaller and softer than the footer's) rises from the
+   bottom corner nearest where the cursor came in. Since v0.19.0 it is the section 8 blob
+   (colour, falloff, grain) with its own strength: the same % over a grey photo reads as
+   brown, so --card-heat-core/-mid are about double the page blobs.
+   Markup: data-card-hover on the card (the Link Block), data-card-hover-media on the photo
+   wrapper inside it. No extra divs: the heat is the wrapper's ::before. The script writes
+   data-card-hover-side="left|right" on mouse entry. Photos: any img in the wrapper, or a div with
+   data-card-hover-image (background-image photos).
+   Put data-card-hover-media on ONE wrapper per card: the one that hugs the photo (no
+   padding), e.g. .image-heat_wrapper, not its padded parent. Two nested wrappers paint
+   the heat twice.
+   TUNE: --card-hover-gray: 1 = black and white (Figma variants 1–2), 0.85 = the 85%
+   desaturated variant. Set it here, or on a card's class to change one card type.
+   --card-hover-zoom: the photo's resting scale (1.1); on hover it settles to 1.
+   Use 1 to switch the zoom off for one card type. */
+:root {
+  --card-hover-gray: 1;
+  --card-hover-ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --card-hover-zoom: 1.1;
+  --card-heat-core: 92%;
+  --card-heat-mid: 27%;
+  /* TUNE size: the heat ellipse as shares of the photo */
+  --card-heat-w: 180%;
+  --card-heat-h: 200%;
+}
+[data-card-hover-media] {
+  position: relative;
+  overflow: hidden;
+  /* overflow: hidden lets a flex item shrink below its content: in a column card
+     (.cap-card) the photo box was squashed to half height. This keeps it whole. */
+  min-height: min-content;
+}
+[data-card-hover-media] img,
+[data-card-hover-image] {
+  transform: scale(var(--card-hover-zoom, 1.1));
+  transition: filter 0.6s var(--card-hover-ease), transform 0.8s var(--card-hover-ease);
+}
+/* Heat: an ellipse centred on the bottom corner, so only its quarter shows. 180% × 200%
+   → the glow reaches about 63% across and 70% up. It rises by growing out of the corner. */
+[data-card-hover-media]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: var(--card-heat-w);
+  height: var(--card-heat-h);
+  left: calc(var(--card-heat-w) / -2);
+  bottom: calc(var(--card-heat-h) / -2);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.35);
+  transition: transform 0.7s var(--card-hover-ease), opacity 0.45s linear;
+}
+[data-card-hover-side="right"] [data-card-hover-media]::before {
+  left: auto;
+  right: calc(var(--card-heat-w) / -2);
+}
+[data-card-hover-media]::before {
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--card-heat-core), transparent),
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--card-heat-mid), transparent) 45%,
+    transparent 70%);
+}
+/* The hover state: mouse/trackpad only, so a tap on touch never leaves it stuck */
+@media (hover: hover) and (pointer: fine) {
+  [data-card-hover]:hover [data-card-hover-media] img,
+  [data-card-hover]:hover [data-card-hover-image] { filter: grayscale(var(--card-hover-gray)); transform: scale(1); }
+  [data-card-hover]:hover [data-card-hover-media]::before { opacity: 1; transform: scale(1); }
+}
+/* Keyboard: the same state while the card (or a link inside it) has focus */
+[data-card-hover]:focus-visible [data-card-hover-media] img,
+[data-card-hover]:focus-visible [data-card-hover-image],
+[data-card-hover]:has(:focus-visible) [data-card-hover-media] img,
+[data-card-hover]:has(:focus-visible) [data-card-hover-image] { filter: grayscale(var(--card-hover-gray)); transform: scale(1); }
+[data-card-hover]:focus-visible [data-card-hover-media]::before,
+[data-card-hover]:has(:focus-visible) [data-card-hover-media]::before { opacity: 1; transform: scale(1); }
+/* Reduced motion: the heat fades in place, no growing */
+@media (prefers-reduced-motion: reduce) {
+  [data-card-hover-media]::before { transform: none; transition: opacity 0.2s linear; }
+  [data-card-hover-media] img,
+  [data-card-hover-image] { transition: none; transform: none !important; }
+}
+/* ------------------------- 13. Card arrow swap -------------------------  */
+/* Joseph, 2026-12-04. Markup: .card-arrow_wrapper (circle) > .arrow-icon (points NE),
+   inside a card with data-card-hover (the script adds data-card-hover to the nearest link
+   if the card has none). The script copies the arrow ([data-card-arrow-clone]) and sets
+   --card-arrow-travel, the distance that takes an arrow just outside the circle. Until the
+   script has run ([data-card-arrow-ready]) nothing here applies, so the card looks as built.
+   On hover/focus: the arrow flies out to the NE, the copy follows in from the SW.
+   FLIP THE DIRECTION: to have the copy enter from the NE instead (behind the leaving one),
+   change the copy's start transform below to translate(var(--card-arrow-travel), calc(-1 *
+   var(--card-arrow-travel))). */
+:root {
+  --card-arrow-duration: 0.5s;
+  --card-arrow-follow: 0.08s;   /* the copy starts this much later */
+}
+[data-card-arrow-ready] { overflow: hidden; }
+/* Stack the copy on the original without absolute positioning: both share one grid cell,
+   centred, so they sit exactly where the arrow was built. */
+/* (attribute doubled so it outranks the wrapper class's own flex setting) */
+[data-card-arrow-stack][data-card-arrow-stack] {   /* the arrow's parent, often the wrapper */
+  display: grid;
+  place-items: center;
+}
+[data-card-arrow-ready] [data-card-arrow-main],
+[data-card-arrow-ready] [data-card-arrow-clone] {
+  grid-area: 1 / 1;
+  transition: transform var(--card-arrow-duration) var(--card-hover-ease, cubic-bezier(0.625, 0.05, 0, 1));
+}
+[data-card-arrow-ready] [data-card-arrow-main] { transform: translate(0, 0); }
+[data-card-arrow-ready] [data-card-arrow-clone] {
+  transform: translate(calc(-1 * var(--card-arrow-travel, 300%)), var(--card-arrow-travel, 300%));
+}
+/* Hover state: fine pointers only (no stuck state after a tap), plus keyboard focus */
+@media (hover: hover) and (pointer: fine) {
+  [data-card-hover]:hover [data-card-arrow-ready] [data-card-arrow-main] {
+    transform: translate(var(--card-arrow-travel, 300%), calc(-1 * var(--card-arrow-travel, 300%)));
+  }
+  [data-card-hover]:hover [data-card-arrow-ready] [data-card-arrow-clone] {
+    transform: translate(0, 0);
+    transition-delay: var(--card-arrow-follow);
+  }
+}
+[data-card-hover]:focus-visible [data-card-arrow-ready] [data-card-arrow-main],
+[data-card-hover]:has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-main] {
+  transform: translate(var(--card-arrow-travel, 300%), calc(-1 * var(--card-arrow-travel, 300%)));
+}
+[data-card-hover]:focus-visible [data-card-arrow-ready] [data-card-arrow-clone],
+[data-card-hover]:has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-clone] {
+  transform: translate(0, 0);
+  transition-delay: var(--card-arrow-follow);
+}
+/* Reduced motion: the script makes no copy, and nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  [data-card-arrow-ready] [data-card-arrow-main],
+  [data-card-arrow-ready] [data-card-arrow-clone] { transition: none; }
+}
+/* ------------------------- 14. Directional list hover (Osmo) -------------------------  */
+/* Joseph's Osmo resource (2026-12-04), used on the Services list and elsewhere. Markup:
+   [data-directional-hover] > [data-directional-hover-item] > [data-directional-hover-tile].
+   The script (footer v0.15.0) slides the tile in from the edge the cursor crossed. The
+   tile rests hidden above the item, so the item must clip it (overflow: hidden on the
+   item's Webflow class) and the tile is usually absolute, inset 0, behind the content.
+   TUNE: speed and curve on the transition line below (Osmo default 0.5s, expo-like out). */
+[data-directional-hover-tile] {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(-100%);
+  will-change: transform;
+}
+/* Reduced motion: the tile appears and disappears in place instead of sliding */
+@media (prefers-reduced-motion: reduce) {
+  [data-directional-hover-tile] { transition: none !important; }
+}
+/* ------------------------- 15. Logo tabs (Home Markets) -------------------------  */
+/* Figma 352:4832, motion after the inspiration site (fabric.codebydennis.com, "core"
+   section). Markup (see the element tree): [data-logo-tabs] > the mark, the tab row and the
+   panels. The script (footer v0.16.0) sets data-state="active|inactive" on each tab, panel
+   and segment, and data-logo-tabs-ready on the root. Until then (and in the Designer) the
+   first tab, panel and segment show as active.
+   TUNE: the four variables below. */
+[data-logo-tabs] {
+  --logo-tabs-ease: cubic-bezier(0.75, 0, 0.25, 1); /* the inspiration site's curve */
+  --logo-tabs-mark-dur: 0.5s;      /* active arm fills in / out */
+  --logo-tabs-text-dur: 0.6s;      /* panel text drops out / rises in */
+  --logo-tabs-line-dur: 0.4s;      /* tab underline */
+}
+
+/* Tabs: the orange underline is drawn here (no element needed). It grows from the left
+   and leaves to the right, as on the inspiration site. */
+[data-logo-tabs-tab] { position: relative; cursor: pointer; }
+[data-logo-tabs-tab]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background-color: var(--_color---accent, #f79520);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--logo-tabs-line-dur) var(--logo-tabs-ease);
+}
+[data-logo-tabs-tab][data-state="active"]::after,
+[data-logo-tabs]:not([data-logo-tabs-ready]) [data-logo-tabs-tab]:first-child::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+[data-logo-tabs-tab]:focus { outline: none; }
+[data-logo-tabs-tab]:focus-visible {
+  outline: 2px solid var(--_color---text-primary, #161616);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Panels share one grid cell, so the block is as tall as the longest panel and the
+   button below never jumps. (Also set Display: Grid on the panels list in the Designer.) */
+[data-logo-tabs] :has(> [data-logo-tabs-panel]) { display: grid; }
+[data-logo-tabs-panel] { grid-area: 1 / 1; }
+[data-logo-tabs-panel]:focus { outline: none; }
+[data-logo-tabs-panel]:focus-visible { outline: 2px solid var(--_color---text-primary, #161616); outline-offset: 8px; }
+[data-logo-tabs]:not([data-logo-tabs-ready]) [data-logo-tabs-panel]:not(:first-child) { visibility: hidden; }
+[data-logo-tabs-ready] [data-logo-tabs-panel] {
+  transition:
+    opacity var(--logo-tabs-text-dur) var(--logo-tabs-ease),
+    transform var(--logo-tabs-text-dur) var(--logo-tabs-ease),
+    visibility var(--logo-tabs-text-dur) var(--logo-tabs-ease);
+}
+[data-logo-tabs-ready] [data-logo-tabs-panel][data-state="inactive"] {
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: center bottom;
+  transform: translateY(2em) scaleY(0.9) rotate(0.001deg);
+}
+[data-logo-tabs-ready] [data-logo-tabs-panel][data-state="active"] {
+  opacity: 1;
+  visibility: visible;
+  transform-origin: center top;
+  transform: translateY(0) scaleY(1) rotate(0.001deg);
+}
+
+/* The mark (v0.20.0): every image is the whole mark (same square viewBox), so they stack.
+   Order in the mark: base (steel fills), the 4 segments (each: fill = white arm, heat =
+   accent gradient arm), lines (outlines + hairlines, always on top). The active arm's
+   fill and heat fade in; nothing scales. The heat wears the blob grain mask (section 8).
+   TUNE: --logo-tabs-heat (heat strength, 0-1). */
+[data-logo-tabs-mark] {
+  --logo-tabs-heat: 1;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-logo-tabs-segment] { position: absolute; inset: 0; pointer-events: none; }
+[data-logo-tabs-layer] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+[data-logo-tabs-layer="fill"],
+[data-logo-tabs-layer="heat"] {
+  opacity: 0;
+  transition: opacity var(--logo-tabs-mark-dur) var(--logo-tabs-ease);
+}
+[data-logo-tabs-layer="heat"] {
+  -webkit-mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+  mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+}
+[data-logo-tabs-segment][data-state="active"] [data-logo-tabs-layer="fill"],
+[data-logo-tabs]:not([data-logo-tabs-ready]) [data-logo-tabs-segment]:first-of-type [data-logo-tabs-layer="fill"] { opacity: 1; }
+[data-logo-tabs-segment][data-state="active"] [data-logo-tabs-layer="heat"],
+[data-logo-tabs]:not([data-logo-tabs-ready]) [data-logo-tabs-segment]:first-of-type [data-logo-tabs-layer="heat"] { opacity: var(--logo-tabs-heat); }
+
+/* Reduced motion: quick cross-fades, nothing moves or grows */
+@media (prefers-reduced-motion: reduce) {
+  [data-logo-tabs] { --logo-tabs-mark-dur: 0.2s; --logo-tabs-text-dur: 0.2s; --logo-tabs-line-dur: 0.01ms; }
+  [data-logo-tabs-ready] [data-logo-tabs-panel][data-state] { transform: none !important; }
+}
+
+/* ------------------------- 16. Capabilities slider (Osmo) -------------------------  */
+/* Joseph's Osmo CSS, moved here from the Designer (delete the embed there).
+   The script (initSliders) marks each card data-state="active" | "inactive" and the list
+   data-slider-ready; anything keyed to them waits for the script, so the Designer and a
+   failed script show plain cards. */
+[data-slider="list"] { cursor: grab; }
+[data-slider="list"]:active { cursor: grabbing; }
+/* No ghost image when a drag starts on a photo */
+[data-slider="slide"] img { -webkit-user-drag: none; user-select: none; }
+
+/* No card is dimmed (Joseph, 2026-12-08: Osmo's 0.2 opacity on inactive cards is gone).
+   The current card (first in view) still gets data-state="active" if a style needs it. */
+
+/* Optional: an element with data-slider-caption inside a card slides in from the left when
+   that card becomes the current one (Osmo's .slide__caption; the FabCo cards don't use one yet) */
+[data-slider-caption] {
+  transition:
+    transform 0.525s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1)),
+    opacity 0.525s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
+  transition-delay: 0s;
+}
+[data-slider-ready] [data-slider="slide"] [data-slider-caption] { opacity: 0; transform: translateX(-25%); }
+[data-slider-ready] [data-slider="slide"][data-state="active"] [data-slider-caption] {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.3s;
+}
+
+/* Prev / next buttons. Hover only on devices that really hover (no sticky state after a tap) */
+.slider__btn,
+.slider__btn-overlay {
+  transition:
+    transform 0.475s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1)),
+    opacity 0.475s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
+}
+@media (hover: hover) {
+  .slider__btn:hover { transform: scale(0.85); }
+  .slider__btn:hover .slider__btn-overlay { transform: scale(1.4); }
+  .slider__overlay-nav:has(.slider__btn:hover) .slider__btn:not(:hover) { opacity: 0.4; }
+}
+.slider__btn:active { transform: scale(0.85); }
+.slider__btn:focus { outline: none; }
+.slider__btn:focus-visible {
+  outline: 2px solid var(--_color---text-primary, #161616);
+  outline-offset: 4px;
+}
+
+/* Reduced motion: fades only, nothing slides or scales */
+@media (prefers-reduced-motion: reduce) {
+  [data-slider-ready] [data-slider="slide"] [data-slider-caption],
+  .slider__btn,
+  .slider__btn-overlay { transform: none !important; }
+}
