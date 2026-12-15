@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.5.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.6.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -48,6 +48,8 @@
     linesEase: "expo.out",   // v1.5.1 (Joseph): was power2.out
     linesStagger: 0.08,      // gap between lines
     blockGap: 0.12,          // gap between paragraphs of one Rich Text block
+    charsStagger: 0.025,     // data-reveal="chars": gap between characters
+    charsSpread: 0.5,        // ...but all characters start within this many seconds (long headings)
     cardDuration: 0.8,       // each card's fade up
     cardEase: "osmo",
     cardStagger: 0.1,        // gap between cards
@@ -702,12 +704,14 @@
   // REVEALS (v0.13.0): attribute-driven, per page.
   //   data-reveal="lines"    on a heading or paragraph (or a Rich Text block: each
   //                          paragraph/heading inside reveals in turn)
+  //   data-reveal="chars"    (or "letters", v1.6.0) on a one-line heading: the characters
+  //                          rise one after another, same ease and duration as lines
   //   data-reveal="stagger"  on the element that holds the cards. Items are:
   //                          any [data-reveal-item] inside it, else the Collection
   //                          Items of a CMS list inside it, else its direct children
   //   Options (all optional, on the same element):
   //     data-reveal-delay="0.2"     extra seconds before it starts
-  //     data-reveal-stagger="0.08"  seconds between lines / cards
+  //     data-reveal-stagger="0.08"  seconds between lines / characters / cards
   //     data-reveal-y="1.5"         stagger only: rise distance in em (0 = fade only)
   //     data-reveal-duration="1"    seconds per line / card
   //     data-reveal-ease="power2.out"  any GSAP ease name
@@ -783,6 +787,44 @@
     };
   }
 
+  // One-line headings: characters rise inside line masks, so the heading still clips
+  // cleanly if it wraps on a small screen. SplitText keeps the heading readable to screen
+  // readers (aria-label on the heading, the character spans hidden).
+  function revealChars(el) {
+    const ownStagger = numAttr(el, "data-reveal-stagger", REVEAL.charsStagger);
+    const duration = numAttr(el, "data-reveal-duration", REVEAL.linesDuration);
+    const ease = el.getAttribute("data-reveal-ease") || REVEAL.linesEase;
+    let tween = null;
+    let played = false;
+    const split = SplitText.create(el, {
+      type: "lines, chars",
+      mask: "lines",
+      linesClass: "fabco-line",
+      charsClass: "fabco-char",
+      autoSplit: true,
+      onSplit(self) {
+        const n = self.chars.length || 1;
+        tween = gsap.from(self.chars, {
+          yPercent: 115,
+          duration,
+          ease,
+          stagger: Math.min(ownStagger, REVEAL.charsSpread / n),
+          paused: !played
+        });
+        return tween;
+      }
+    });
+    el.setAttribute("data-reveal-ready", "");
+    return {
+      splits: [split],
+      play() {
+        if (played) return;
+        played = true;
+        if (tween) tween.play();
+      }
+    };
+  }
+
   function staggerItems(el) {
     const own = Array.from(el.querySelectorAll("[data-reveal-item]"))
       .filter((n) => n.parentElement.closest("[data-reveal]") === el);
@@ -825,8 +867,8 @@
       const type = el.getAttribute("data-reveal");
       const extra = numAttr(el, "data-reveal-delay", 0);
 
-      if (type === "lines") {
-        const r = revealLines(el);
+      if (type === "lines" || type === "chars" || type === "letters") {
+        const r = type === "lines" ? revealLines(el) : revealChars(el);
         cleanups.push(() => r.splits.forEach((sp) => sp.revert()));
         if (inFirstScreen(el, container)) gsap.delayedCall(startDelay + extra, r.play);
         else later.push(() => ScrollTrigger.create({

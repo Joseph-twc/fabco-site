@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.5.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.6.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -539,7 +539,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 /* SplitText line masks: a little room under each line so descenders (g, p, y) aren't
    clipped by the mask, taken back with a negative margin so the spacing is unchanged. */
-[data-reveal="lines"] .fabco-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+[data-reveal="lines"] .fabco-line-mask,
+[data-reveal="chars"] .fabco-line-mask,
+[data-reveal="letters"] .fabco-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
 /* ------------------------- 12. Card hover: heat from the cursor side -------------------------  */
 /* Figma 258:2916 "Photo card hover · heat enters from the cursor side": the photo

@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.6.0** (2026-12-15): data-reveal="chars" (alias "letters") for one-line headings:
+  characters rise inside line masks, expo.out 1.2 s like lines, 0.025 s apart but all
+  started within 0.5 s (REVEAL.charsStagger / charsSpread). data-reveal-stagger overrides.
+
 - **v1.5.1** (2026-12-15): the hero's line timing is now the site default for every
   data-reveal="lines": REVEAL.linesEase expo.out (was power2.out), linesDuration 1.2 (was 1).
   Per-element data-reveal-ease / -duration overrides removed in the Designer so all match.
