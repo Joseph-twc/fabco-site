@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.2.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.4.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -23,6 +23,8 @@
 //   Gradient: data-gradient on any element (the footer's [data-footer-parallax-inner]);
 //     optional data-gradient-color, -bg, -speed, -scale, -warp, -grain, -grain-size,
 //     -grain-fps, -mix, -warmth, -fps. See GRADIENT and initGradients.
+//   Schedule chart: [data-schedule] > [data-schedule-axis] + rows, each with a track >
+//     [data-schedule-bar] (left/width % set in the Designer). See initSchedule.
 //   Dark sections the nav passes over: data-nav-theme="dark"  (inside the container,
 //   so the site footer component goes inside main as its last child)
 //   Home hero (light, no data-nav-theme): section[data-hero] > div[data-hero-mark]
@@ -1452,6 +1454,109 @@
   }
 
   // -------------------------------------------------------------------
+  // SCHEDULE CHART (v1.4.0, Home "How we work", Figma 352:5068)
+  // Markup (built in the Designer, hard-coded rows):
+  //   [data-schedule]                    the chart
+  //     [data-schedule-axis]             the axis row (Kickoff, Closeout, plus marks)
+  //     rows: a div (Project manager) or a link (a phase, to its service page), each
+  //       holding a track (any element, position relative) > [data-schedule-bar]
+  // Where a bar starts and ends is set in the Designer (left % and width % on the bar,
+  // a combo class per phase), so the canvas shows the finished chart. The script reads
+  // those numbers back and, while the chart scrolls through the screen, sweeps a
+  // playhead from Kickoff to Closeout: each bar grows only while the playhead is inside
+  // its span, with a grained heat spot at its tip. Scrubbed to scroll, so scrolling
+  // back rewinds it. Hover heat on the linked rows is CSS (Global CSS section 17).
+  // Reduced motion: no playhead, the bars just show complete.
+  // TUNE: SCHEDULE.start / .end (ScrollTrigger positions).
+  // -------------------------------------------------------------------
+
+  const SCHEDULE = {
+    start: "top 80%",     // playhead at Kickoff when the chart's top is 80% down the screen
+    end: "bottom 60%"     // and at Closeout when the chart's bottom is 60% down
+  };
+
+  function initSchedule(container, cleanups) {
+    container.querySelectorAll("[data-schedule]").forEach((chart) => {
+      const bars = Array.from(chart.querySelectorAll("[data-schedule-bar]")).map((bar) => {
+        const track = bar.parentElement;
+        track.setAttribute("data-schedule-track", "");
+        // Heat only on the phases (linked rows), not on the Project manager line
+        let heat = null;
+        if (bar.closest("a")) {
+          heat = document.createElement("span");
+          heat.setAttribute("data-schedule-heat", "");
+          heat.setAttribute("aria-hidden", "true");
+          track.appendChild(heat);
+        }
+        return { bar, track, heat, s: 0, e: 1, hot: false };
+      });
+      if (!bars.length) return;
+      const axis = chart.querySelector("[data-schedule-axis]");
+      const head = document.createElement("div");
+      head.setAttribute("data-schedule-playhead", "");
+      head.setAttribute("aria-hidden", "true");
+      chart.appendChild(head);
+      chart.setAttribute("data-schedule-ready", "");
+
+      // Span of each bar as a share of its track, read from the Designer layout
+      function measure() {
+        bars.forEach((b) => {
+          const w = b.track.clientWidth || 1;
+          b.s = b.bar.offsetLeft / w;
+          b.e = (b.bar.offsetLeft + b.bar.offsetWidth) / w;
+          b.track.style.setProperty("--schedule-s", b.s.toFixed(4));
+          b.track.style.setProperty("--schedule-e", b.e.toFixed(4));
+        });
+        // The playhead runs over the first bar's track, from the axis line to the chart bottom
+        const c = chart.getBoundingClientRect();
+        const t = bars[0].track.getBoundingClientRect();
+        const top = axis ? axis.getBoundingClientRect().bottom - c.top : 0;
+        head.style.left = (t.left - c.left) + "px";
+        head.style.width = t.width + "px";
+        head.style.top = top + "px";
+      }
+
+      function update(p) {
+        chart.style.setProperty("--schedule-t", p.toFixed(4));
+        chart.toggleAttribute("data-schedule-playing", p > 0 && p < 1);
+        bars.forEach((b) => {
+          const span = b.e - b.s || 1;
+          const k = Math.min(1, Math.max(0, (p - b.s) / span));
+          b.track.style.setProperty("--schedule-p", k.toFixed(4));
+          const hot = !!b.heat && k > 0 && k < 1;
+          if (hot !== b.hot) { b.hot = hot; b.track.toggleAttribute("data-schedule-hot", hot); }
+        });
+      }
+
+      measure();
+      if (reducedMotion) {
+        bars.forEach((b) => b.track.style.setProperty("--schedule-p", "1"));
+      } else {
+        chart.setAttribute("data-schedule-draw", "");
+        update(0);
+        ScrollTrigger.create({
+          trigger: chart,
+          start: SCHEDULE.start,
+          end: SCHEDULE.end,
+          onRefresh: (self) => { measure(); update(self.progress); },
+          onUpdate: (self) => update(self.progress)
+        });
+      }
+
+      cleanups.push(() => {
+        head.remove();
+        bars.forEach((b) => {
+          if (b.heat) b.heat.remove();
+          ["data-schedule-track", "data-schedule-hot"].forEach((a) => b.track.removeAttribute(a));
+          ["--schedule-s", "--schedule-e", "--schedule-p"].forEach((v) => b.track.style.removeProperty(v));
+        });
+        ["data-schedule-ready", "data-schedule-draw", "data-schedule-playing"].forEach((a) => chart.removeAttribute(a));
+        chart.style.removeProperty("--schedule-t");
+      });
+    });
+  }
+
+  // -------------------------------------------------------------------
   // HOME HERO: 3D STEEL MARK (v0.9.0)
   // Source of truth for look and motion: claude/code/fabco-steel-mark-study.html
   // (Light background). The FabCo mark is extruded in Three.js, drawn in as a
@@ -1890,6 +1995,8 @@
       safe("sliders", () => initSliders(container, cleanups, readies));
       // Runs under reduced motion too: it draws one still frame
       safe("gradients", () => initGradients(container, cleanups));
+      // Runs under reduced motion too: it shows the bars complete, with no playhead
+      safe("schedule", () => initSchedule(container, cleanups));
       if (reducedMotion) {
         // Nothing is hidden under reduced motion (CSS), but mark them set up anyway
         container.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-reveal-ready", ""));

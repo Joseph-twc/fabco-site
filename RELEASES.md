@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.4.0** (2026-12-15): Home "How we work" schedule chart (Figma 352:5068). New
+  initSchedule + Global CSS section 17. Scroll-scrubbed playhead sweeps Kickoff to Closeout;
+  each bar grows within its own span (read from its left/width % in the Designer) with a
+  grained accent heat spot at the tip. Linked phase rows: hover heats the bar, other phases
+  fade to steel. Reduced motion: bars complete, no playhead. Tune SCHEDULE (JS) and
+  --schedule-heat-* (CSS).
+
 - **v1.3.0** (2026-12-15): hero mark colours moved to the Global CSS (:root, next to
   --hero-mark-size): --hero-mark-steel, -shine, -lines, -lines-opacity, -heat (defaults to
   the accent), -core. Same values as before, so no visual change.

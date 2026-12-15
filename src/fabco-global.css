@@ -34,6 +34,7 @@
    14. Directional list hover (Osmo)
    15. Logo tabs (Home Markets)
    16. Capabilities slider (Osmo)
+   17. Schedule chart (Home How we work): scroll draw + row hover heat
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -853,4 +854,90 @@ h1[tabindex="-1"]:focus { outline: none; }
   [data-slider-ready] [data-slider="slide"] [data-slider-caption],
   .slider__btn,
   .slider__btn-overlay { transform: none !important; }
+}
+
+/* ------------------------- 17. Schedule chart (Home "How we work") -------------------------
+   Layout, colours and where each bar starts and ends are Designer classes. This section only
+   adds the motion (site script initSchedule):
+   - scroll draw: each bar grows from its left end (--schedule-p, 0 to 1) while the playhead
+     passes through its span; a heat spot rides the tip while it grows
+   - row hover: on a linked row, its bar heats at the tip and the other phases fade to steel
+   TUNE: the heat's size and strength in :root below. */
+:root {
+  --schedule-heat-size: 7em;
+  --schedule-heat-core: 70%;   /* centre strength (the grain mask thins it, like the blobs) */
+  --schedule-heat-mid: 18%;    /* strength at the 45% ring */
+  --schedule-dim: var(--_color---bg-placeholder, #dde1e5);  /* other phases while one is hovered */
+}
+[data-schedule-ready] { position: relative; }
+[data-schedule-track] { position: relative; }
+[data-schedule-draw] [data-schedule-bar] {
+  transform-origin: left center;
+  transform: scaleX(var(--schedule-p, 1));
+}
+[data-schedule-bar] { transition: background-color 0.35s ease; }
+
+/* Heat spot at the bar's tip: blob falloff + blob grain (section 8) */
+[data-schedule-heat] {
+  position: absolute;
+  top: 50%;
+  left: calc((var(--schedule-s, 0) + (var(--schedule-e, 1) - var(--schedule-s, 0)) * var(--schedule-p, 1)) * 100%);
+  width: var(--schedule-heat-size);
+  height: var(--schedule-heat-size);
+  margin: calc(var(--schedule-heat-size) / -2) 0 0 calc(var(--schedule-heat-size) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--schedule-heat-core), transparent),
+    color-mix(in srgb, var(--_color---accent, #f79520) var(--schedule-heat-mid), transparent) 45%,
+    transparent 70%);
+  -webkit-mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+  mask: var(--fabco-blob-grain, none) 0 0 / 128px 128px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-schedule-hot] [data-schedule-heat] { opacity: 1; }
+
+/* Playhead: a 1px accent line with a dot on the axis, only while it is sweeping */
+[data-schedule-playhead] {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-schedule-playhead]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--schedule-t, 0) * 100%);
+  width: 1px;
+  background: var(--_color---accent, #f79520);
+}
+[data-schedule-playhead]::after {
+  content: "";
+  position: absolute;
+  top: -0.3125em;
+  left: calc(var(--schedule-t, 0) * 100%);
+  width: 0.625em;
+  height: 0.625em;
+  margin-left: -0.28125em;
+  border-radius: 50%;
+  background: var(--_color---accent, #f79520);
+}
+[data-schedule-playing] [data-schedule-playhead] { opacity: 1; }
+
+/* Row hover (linked rows only; the Project manager row is not a link) */
+@media (hover: hover) and (pointer: fine) {
+  [data-schedule]:has(a:hover) a:not(:hover) [data-schedule-bar] { background-color: var(--schedule-dim); }
+  [data-schedule]:has(a:hover) a:not(:hover) [data-schedule-heat] { opacity: 0; }
+  [data-schedule] a:hover [data-schedule-heat] { opacity: 1; }
+}
+[data-schedule]:has(a:focus-visible) a:not(:focus-visible) [data-schedule-bar] { background-color: var(--schedule-dim); }
+[data-schedule] a:focus-visible [data-schedule-heat] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-schedule-bar],
+  [data-schedule-heat] { transition: none; }
 }
