@@ -422,7 +422,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 
   /* COLOURS of the 3D mark. Any CSS colour works (#hex, rgb(), a Webflow variable).
      The script reads them when the page loads, so check a change with a page reload. */
-  --hero-mark-steel: var(--_color---accent);;          /* body of the mark (the steel) */
+  --hero-mark-steel: var(--_color---accent-dark);          /* body of the mark (the steel) */
   --hero-mark-shine: #6a6a6a;          /* highlight that slides across the steel */
   --hero-mark-lines: #161616;          /* wireframe lines drawn before the fill */
   --hero-mark-lines-opacity: 0.75;     /* wireframe strength, 0 to 1 */
