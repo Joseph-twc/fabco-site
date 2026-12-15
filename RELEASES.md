@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.5.1** (2026-12-15): the hero's line timing is now the site default for every
+  data-reveal="lines": REVEAL.linesEase expo.out (was power2.out), linesDuration 1.2 (was 1).
+  Per-element data-reveal-ease / -duration overrides removed in the Designer so all match.
+
 - **v1.5.0** (2026-12-15): page-load intro. Blob bloom + nav drop (Global CSS section 18,
   CSS only, from first paint; the blob waits 1.25 s on a page change). Home steel mark: heat
   flash as the steel fill lands, then it cools (INTRO in the script). Fix: the mark's

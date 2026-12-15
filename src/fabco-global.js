@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.5.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.5.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -44,8 +44,8 @@
   // Designer with data-reveal-duration, data-reveal-ease, data-reveal-stagger,
   // data-reveal-delay and (cards only) data-reveal-y.
   const REVEAL = {
-    linesDuration: 1,        // each line's slide up
-    linesEase: "power2.out",
+    linesDuration: 1.2,      // each line's slide up (v1.5.1: the hero's timing, site-wide)
+    linesEase: "expo.out",   // v1.5.1 (Joseph): was power2.out
     linesStagger: 0.08,      // gap between lines
     blockGap: 0.12,          // gap between paragraphs of one Rich Text block
     cardDuration: 0.8,       // each card's fade up
@@ -56,8 +56,7 @@
   };
 
   // ===== INTRO SETTINGS (v1.5.0): the Home steel mark's heat flash. Edit here. =====
-  // The page-load intro is otherwise the reveals above (the hero H1 and paragraph carry
-  // data-reveal-ease="expo.out" in the Designer) plus two CSS animations: the blob bloom
+  // The page-load intro is otherwise the reveals above plus two CSS animations: the blob bloom
   // and the nav drop (Global CSS section 18). The mark draws in as a wireframe, fills
   // with steel, then flashes hot as the fill lands and cools back to black.
   const INTRO = {
