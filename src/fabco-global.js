@@ -1478,7 +1478,7 @@
     lineOpacity: 0.75,
     rough: 1.0,
     contrast: 1.0,
-    heat: 0xf79520,    // fallback only: the mark uses --_color---accent (accentHex)
+    heat: 0xf79520,    // colours here are fallbacks only: the Global CSS sets --hero-mark-steel/-shine/-lines/-heat/-core
     gold: 0xffb300,
     drawTime: 1.6,     // s, wireframe draw-in
     fillTime: 1.1,     // s, steel fill (starts 0.25 s after the draw)
@@ -1594,13 +1594,18 @@
 
   // Painted studio cube the steel reflects: key softbox upper left, strip right,
   // orange floor glow, cool back fill
-  // The Webflow accent as a number. A canvas normalises any CSS colour to #rrggbb.
-  function accentHex() {
-    const v = getComputedStyle(document.documentElement).getPropertyValue("--_color---accent").trim();
-    if (!v || !CSS.supports("color", v)) return MARK.heat;
+  // A colour from the Global CSS (--hero-mark-* on :root) as a number. A canvas
+  // normalises any CSS colour to #rrggbb; anything it can't read uses the fallback.
+  function cssHex(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    if (!v || !CSS.supports("color", v)) return fallback;
     const g = document.createElement("canvas").getContext("2d");
     g.fillStyle = v;
-    return /^#[0-9a-f]{6}$/i.test(g.fillStyle) ? parseInt(g.fillStyle.slice(1), 16) : MARK.heat;
+    return /^#[0-9a-f]{6}$/i.test(g.fillStyle) ? parseInt(g.fillStyle.slice(1), 16) : fallback;
+  }
+  function cssNumber(name, fallback) {
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return Number.isFinite(v) ? v : fallback;
   }
 
   function studioCube(THREE, heat) {
@@ -1671,16 +1676,17 @@
     edgeSrc.dispose();
 
     const tex = steelTexture(THREE);
-    const heat = accentHex();
+    const heat = cssHex("--hero-mark-heat", MARK.heat);
+    const lineOpacity = Math.min(1, Math.max(0, cssNumber("--hero-mark-lines-opacity", MARK.lineOpacity)));
     const env = studioCube(THREE, heat);
     const steel = new THREE.MeshPhongMaterial({
-      color: MARK.steel, specular: MARK.specular, shininess: 60,
+      color: cssHex("--hero-mark-steel", MARK.steel), specular: cssHex("--hero-mark-shine", MARK.specular), shininess: 60,
       specularMap: tex, bumpMap: tex, bumpScale: 0.08 * MARK.rough,
       envMap: env, combine: THREE.AddOperation, reflectivity: MARK.reflectivity,
       transparent: true, opacity: reduce ? 1 : 0
     });
     group.add(new THREE.Mesh(solidGeo, steel));
-    const lineMat = new THREE.LineBasicMaterial({ color: MARK.line, transparent: true, opacity: MARK.lineOpacity });
+    const lineMat = new THREE.LineBasicMaterial({ color: cssHex("--hero-mark-lines", MARK.line), transparent: true, opacity: lineOpacity });
     const lines = new THREE.LineSegments(edgeGeo, lineMat);
     group.add(lines);
     const edgeCount = edgeGeo.attributes.position.count;
@@ -1698,7 +1704,7 @@
     addPoint(0xffffff, 1.0 * MARK.contrast, [-0.55, 0.75, 0.55]); // key, upper left, in front
     addPoint(0xffffff, 0.7 * MARK.contrast, [0.75, 0.35, 0.25]);  // strip, right
     addPoint(heat, 0.9, [0.05, -0.9, -0.25]);                // heat from below
-    addPoint(MARK.gold, 0.2, [0.7, -0.6, -0.6]);                  // hot core, lower right, behind
+    addPoint(cssHex("--hero-mark-core", MARK.gold), 0.2, [0.7, -0.6, -0.6]);                  // hot core, lower right, behind
     const rim = new THREE.DirectionalLight(0xdfe6ee, 0.35 * MARK.contrast);
     rim.position.set(420, 260, -320);
     scene.add(rim);
@@ -1755,7 +1761,7 @@
       const fill = reduce ? 1 : ease((t - MARK.drawTime - 0.25) / MARK.fillTime);
       lines.geometry.setDrawRange(0, Math.floor((edgeCount * draw) / 2) * 2);
       steel.opacity = fill;
-      lineMat.opacity = MARK.lineOpacity * (1 - fill * 0.85);
+      lineMat.opacity = lineOpacity * (1 - fill * 0.85);
       cx += (tx - cx) * 0.04;
       cy += (ty - cy) * 0.04;
       const idle = reduce ? 0 : Math.sin(now / 2600) * 0.06;

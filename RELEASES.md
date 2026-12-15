@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.3.0** (2026-12-15): hero mark colours moved to the Global CSS (:root, next to
+  --hero-mark-size): --hero-mark-steel, -shine, -lines, -lines-opacity, -heat (defaults to
+  the accent), -core. Same values as before, so no visual change.
+
 - **v1.2.0** (2026-12-11): hosting moved from jsDelivr to Cloudflare Pages (staging branch
   for *.webflow.io, main for the custom domain; Webflow tags paste once). dist/ is now built
   by Cloudflare and no longer committed. Hero mark desktop width --hero-mark-size 0.25 (was

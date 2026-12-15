@@ -419,6 +419,15 @@ h1[tabindex="-1"]:focus { outline: none; }
   --hero-mark-x: 0.20;      /* centre shifted right, share of the hero's width */
   --hero-mark-y: 0.06;      /* centre shifted up, share of the hero's height */
   --hero-mark-z: 1;         /* layer of the mark + grain: above blobs, under the copy (z 2) */
+
+  /* COLOURS of the 3D mark. Any CSS colour works (#hex, rgb(), a Webflow variable).
+     The script reads them when the page loads, so check a change with a page reload. */
+  --hero-mark-steel: #111111;          /* body of the mark (the steel) */
+  --hero-mark-shine: #6a6a6a;          /* highlight that slides across the steel */
+  --hero-mark-lines: #161616;          /* wireframe lines drawn before the fill */
+  --hero-mark-lines-opacity: 0.75;     /* wireframe strength, 0 to 1 */
+  --hero-mark-heat: var(--_color---accent);  /* orange glow reflected in the steel */
+  --hero-mark-core: #ffb300;           /* small hot light low right, behind the mark */
 }
 @media (max-width: 799px) {
   :root {
