@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.6.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.6.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -46,7 +46,8 @@
   const REVEAL = {
     linesDuration: 1.2,      // each line's slide up (v1.5.1: the hero's timing, site-wide)
     linesEase: "expo.out",   // v1.5.1 (Joseph): was power2.out
-    linesStagger: 0.08,      // gap between lines
+    linesStagger: 0.08,      // gap between lines (first screen, and all paragraphs)
+    headingStagger: 0.12,    // gap between lines of a heading that reveals on scroll (v1.6.1, Joseph)
     blockGap: 0.12,          // gap between paragraphs of one Rich Text block
     charsStagger: 0.025,     // data-reveal="chars": gap between characters
     charsSpread: 0.5,        // ...but all characters start within this many seconds (long headings)
@@ -745,8 +746,11 @@
     return blocks.flatMap((b) => (b.matches("ul, ol") ? Array.from(b.children) : [b]));
   }
 
-  function revealLines(el) {
-    const stagger = numAttr(el, "data-reveal-stagger", REVEAL.linesStagger);
+  // scrolled: it reveals on scroll (not in the first screen). Headings that do get the
+  // slower REVEAL.headingStagger; the hero and paragraphs keep linesStagger.
+  function revealLines(el, scrolled) {
+    const heading = scrolled && el.matches("h1, h2, h3, h4, h5, h6");
+    const stagger = numAttr(el, "data-reveal-stagger", heading ? REVEAL.headingStagger : REVEAL.linesStagger);
     const duration = numAttr(el, "data-reveal-duration", REVEAL.linesDuration);
     const ease = el.getAttribute("data-reveal-ease") || REVEAL.linesEase;
     const tweens = [];
@@ -868,9 +872,10 @@
       const extra = numAttr(el, "data-reveal-delay", 0);
 
       if (type === "lines" || type === "chars" || type === "letters") {
-        const r = type === "lines" ? revealLines(el) : revealChars(el);
+        const first = inFirstScreen(el, container);
+        const r = type === "lines" ? revealLines(el, !first) : revealChars(el);
         cleanups.push(() => r.splits.forEach((sp) => sp.revert()));
-        if (inFirstScreen(el, container)) gsap.delayedCall(startDelay + extra, r.play);
+        if (first) gsap.delayedCall(startDelay + extra, r.play);
         else later.push(() => ScrollTrigger.create({
           trigger: el, start: REVEAL.start, once: true,
           onEnter: () => (extra ? gsap.delayedCall(extra, r.play) : r.play())
