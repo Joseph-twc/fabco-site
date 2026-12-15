@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.6.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.7.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -33,9 +33,10 @@
    13. Card arrow swap
    14. Directional list hover (Osmo)
    15. Logo tabs (Home Markets)
-   16. Capabilities slider (Osmo)
+   16. Capabilities slider (Osmo) — hidden since v1.7.0; delete once the index is approved
    17. Schedule chart (Home How we work): scroll draw + row hover heat
    18. Page-load intro: blob bloom + nav drop
+   19. Capabilities index (Home): index rows + one card frame, accordion on phone
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -966,4 +967,98 @@ h1[tabindex="-1"]:focus { outline: none; }
   html:not(.wf-design-mode) .twostep-nav__wrap {
     animation: fabco-nav-drop 0.9s cubic-bezier(0.625, 0.05, 0, 1) 0.55s backwards;
   }
+}
+
+/* ------------------------- 19. Capabilities index (Home, v1.7.0) -------------------------  */
+/* Replaces the slider (section 16). One CMS list, two layouts (see initCapIndex):
+   - 768px and up: the index rows stack in the left column, every card sits in one frame
+     on the right; hovering (mouse) or clicking a row swaps its card in.
+   - 767px and below: an accordion; a row's card opens under it.
+   The layout itself is Webflow classes (cap-index_list grid, cap-index_item display:
+   contents, the row in column 1, the panel in column 2 spanning the rows; block on phone),
+   so the Designer shows it. This section adds: the frame spanning however many rows the
+   CMS has, the active row, the card swap, and the phone accordion's hidden state.
+   Until the script runs (and in the Designer) the first row and card show as active.
+   TUNE: the variables below. */
+[data-cap-index] {
+  --cap-index-ease: cubic-bezier(0.75, 0, 0.25, 1); /* Markets tabs curve */
+  --cap-index-in: 0.55s;       /* card arriving */
+  --cap-index-out: 0.2s;       /* card leaving (short, so two cards never read at once) */
+  --cap-index-rise: 1em;       /* how far the arriving card rises */
+  --cap-index-line-dur: 0.4s;  /* the row's accent line */
+  --cap-index-dim: var(--_color---text-secondary, #5f6a74); /* rows that aren't open */
+}
+
+/* The frame spans every row (the script writes the count; 7 until then) */
+@media (min-width: 768px) {
+  [data-cap-index-panel] { grid-row: 1 / span var(--cap-index-rows, 7); }
+}
+
+/* Rows: dim until open; an accent line grows along the open row's bottom edge (as the
+   Markets tabs do) */
+[data-cap-index-tab] {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease;
+}
+[data-cap-index-ready] [data-cap-index-tab][data-state="inactive"] { color: var(--cap-index-dim); }
+@media (hover: hover) and (pointer: fine) {
+  [data-cap-index-ready] [data-cap-index-tab][data-state="inactive"]:hover { color: var(--_color---text-primary, #161616); }
+}
+[data-cap-index-tab]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background-color: var(--_color---accent, #f79520);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--cap-index-line-dur) var(--cap-index-ease);
+  pointer-events: none;
+}
+[data-cap-index-tab][data-state="active"]::after,
+[data-cap-index]:not([data-cap-index-ready]) [data-cap-index-item]:first-child [data-cap-index-tab]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+[data-cap-index-tab]:focus { outline: none; }
+[data-cap-index-tab]:focus-visible {
+  outline: 2px solid var(--_color---text-primary, #161616);
+  outline-offset: 2px;
+}
+
+/* Desktop frame: the cards share one cell. The leaving card fades out fast and leaves
+   the accessibility tree; the open one rises in just after. */
+@media (min-width: 768px) {
+  [data-cap-index]:not([data-cap-index-ready]) [data-cap-index-item]:not(:first-child) [data-cap-index-panel] { visibility: hidden; }
+  [data-cap-index-ready] [data-cap-index-panel][data-state="inactive"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--cap-index-out) linear, visibility 0s linear var(--cap-index-out);
+  }
+  [data-cap-index-ready] [data-cap-index-panel][data-state="active"] {
+    transition: opacity var(--cap-index-in) var(--cap-index-ease) calc(var(--cap-index-out) * 0.5), visibility 0s;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-cap-index-ready] [data-cap-index-panel][data-state="active"] {
+      animation: cap-index-rise var(--cap-index-in) var(--cap-index-ease) calc(var(--cap-index-out) * 0.5) backwards;
+    }
+  }
+}
+@keyframes cap-index-rise { from { opacity: 0; transform: translateY(var(--cap-index-rise)); } }
+
+/* Phone accordion: the script animates the height; a closed card also leaves the
+   accessibility tree once it has closed */
+@media (max-width: 767px) {
+  [data-cap-index-ready] [data-cap-index-panel][data-state="inactive"] {
+    visibility: hidden;
+    transition: visibility 0s linear 0.6s;
+  }
+}
+
+/* Reduced motion: no rise, quick fades */
+@media (prefers-reduced-motion: reduce) {
+  [data-cap-index] { --cap-index-in: 0.15s; --cap-index-out: 0.01ms; --cap-index-line-dur: 0.01ms; }
 }

@@ -3,6 +3,14 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.7.0** (2026-12-15): Home Capabilities index replaces the slider (Joseph). New
+  initCapIndex + Global CSS section 19. One CMS list: each item holds its index row
+  ([data-cap-index-tab]) and its card ([data-cap-index-panel]). 768px and up: rows on the
+  left, one card frame on the right; mouse hover or click swaps the card. Phone: accordion.
+  Keyboard ↑ ↓ Home End, aria-expanded/aria-controls. Reduced motion: instant swaps. The
+  hidden slider code (initSliders, CSS 16, Draggable + Inertia in the footer) stays until
+  Joseph approves the index on staging.
+
 - **v1.6.1** (2026-12-15): headings (h1–h6) that reveal on scroll use REVEAL.headingStagger
   0.12 s between lines; first-screen text (the hero) and paragraphs keep 0.08 s (Joseph).
 

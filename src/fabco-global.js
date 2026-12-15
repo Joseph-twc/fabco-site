@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.6.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.7.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -17,7 +17,9 @@
 //     [data-directional-hover-item] > [data-directional-hover-tile]
 //   Card arrow: .card-arrow_wrapper (or [data-card-arrow]) > … .arrow-icon
 //     (or [data-card-arrow-icon]), anywhere inside the card
-//   Slider: [data-slider="list"] > [data-slider="slide"], [data-slider-button="prev"|"next"],
+//   Capabilities index: [data-cap-index] > [data-cap-index-list] > [data-cap-index-item] >
+//     [data-cap-index-tab] + [data-cap-index-panel]. See initCapIndex.
+//   Slider (old, hidden): [data-slider="list"] > [data-slider="slide"], [data-slider-button="prev"|"next"],
 //     [data-slide-count="step"|"total"], all inside one section (or [data-slider-root])
 //   Footer: footer[data-footer-parallax] > [data-footer-parallax-inner] + [data-footer-parallax-dark]
 //   Gradient: data-gradient on any element (the footer's [data-footer-parallax-inner]);
@@ -1200,6 +1202,177 @@
   }
 
   // -------------------------------------------------------------------
+  // CAPABILITIES INDEX (v1.7.0, Home Capabilities; replaces the slider, Joseph 2026-12-15)
+  // One CMS list does both layouts. Each item holds its index row and its card:
+  //   [data-cap-index]                      the Collection List wrapper
+  //     [data-cap-index-list]               the Collection List (the grid on desktop)
+  //       [data-cap-index-item]             each Collection Item (display: contents on desktop)
+  //         [data-cap-index-tab]            the index row (number + name)
+  //         [data-cap-index-panel]          wraps the card
+  // Desktop and tablet (768px and up): the rows stack in the left column and every card
+  // sits in one frame on the right (Global CSS section 19). Hovering a row (mouse) or
+  // clicking/tapping it swaps its card in. One card is always showing.
+  // Phone (767px and below): an accordion. Tapping a row opens its card under it and
+  // closes the open one; tapping the open row closes it.
+  // Keyboard: each row is a button (Tab reaches it, Enter/Space opens it); ↑ ↓ Home End
+  // move between rows and open them as they go. aria-expanded/aria-controls tell screen
+  // readers which card a row shows; closed cards are hidden from them.
+  // Start on another row: data-cap-index-start on that row's item (CMS: needs a field), or
+  // data-cap-index-open="2" on the root. Reduced motion: instant swaps, no height animation.
+  // TUNE: CAP_INDEX below (phone open/close) and --cap-index-* in Global CSS section 19.
+  // -------------------------------------------------------------------
+  const CAP_INDEX = {
+    phoneQuery: "(max-width: 767px)",
+    openDuration: 0.6,   // phone: a card opening / closing
+    openEase: "osmo"
+  };
+
+  function initCapIndex(container, cleanups) {
+    const roots = container.querySelectorAll("[data-cap-index]");
+    if (!roots.length) return;
+    const ac = new AbortController();
+    const on = { signal: ac.signal };
+    const phoneMQ = window.matchMedia(CAP_INDEX.phoneQuery);
+    const built = [];
+
+    roots.forEach((root, r) => {
+      const items = [...root.querySelectorAll("[data-cap-index-item]")];
+      const rows = items.map((item) => ({
+        item,
+        tab: item.querySelector("[data-cap-index-tab]"),
+        panel: item.querySelector("[data-cap-index-panel]")
+      })).filter((x) => x.tab && x.panel);
+      if (!rows.length) return;
+      const list = root.querySelector("[data-cap-index-list]") || rows[0].item.parentElement;
+      const uid = "cap-index-" + r + "-";
+      let current = -1;
+      let phone = phoneMQ.matches;
+
+      // The number of rows, so the frame spans every row whatever the CMS holds
+      list.style.setProperty("--cap-index-rows", rows.length);
+
+      rows.forEach(({ tab, panel }, i) => {
+        if (tab.tagName !== "BUTTON") {
+          tab.setAttribute("role", "button");
+          tab.setAttribute("tabindex", "0");
+        } else if (!tab.hasAttribute("type")) tab.setAttribute("type", "button");
+        if (!panel.id) panel.id = uid + i;
+        tab.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "region");
+        // the panel is named by its row
+        if (!tab.id) tab.id = uid + "tab-" + i;
+        panel.setAttribute("aria-labelledby", tab.id);
+      });
+
+      // Phone: open/close by height. Desktop: CSS cross-fade, no inline height.
+      function setOpen(row, open, animate) {
+        const { tab, panel } = row;
+        tab.setAttribute("aria-expanded", open ? "true" : "false");
+        tab.setAttribute("data-state", open ? "active" : "inactive");
+        panel.setAttribute("data-state", open ? "active" : "inactive");
+        if (!phone) {
+          gsap.killTweensOf(panel);
+          gsap.set(panel, { clearProps: "height,overflow" });
+          return;
+        }
+        gsap.killTweensOf(panel);
+        if (!animate || reducedMotion) {
+          gsap.set(panel, open ? { clearProps: "height,overflow" } : { height: 0, overflow: "hidden" });
+          return;
+        }
+        if (open) {
+          gsap.fromTo(panel, { height: panel.offsetHeight, overflow: "hidden" }, {
+            height: "auto", duration: CAP_INDEX.openDuration, ease: CAP_INDEX.openEase,
+            onComplete: () => gsap.set(panel, { clearProps: "height,overflow" })
+          });
+        } else {
+          gsap.fromTo(panel, { height: panel.offsetHeight, overflow: "hidden" }, {
+            height: 0, duration: CAP_INDEX.openDuration, ease: CAP_INDEX.openEase
+          });
+        }
+      }
+
+      function activate(i, opts) {
+        opts = opts || {};
+        if (i < -1 || i >= rows.length) return;
+        if (opts.focus && i > -1) rows[i].tab.focus({ preventScroll: true });
+        if (i === current) {
+          // phone: tapping the open row closes it; desktop always keeps one open
+          if (phone && opts.toggle) i = -1;
+          else return;
+        }
+        current = i;
+        rows.forEach((row, n) => setOpen(row, n === i, opts.animate !== false));
+        root.setAttribute("data-cap-index-current", i);
+      }
+
+      function layout() {
+        phone = phoneMQ.matches;
+        root.setAttribute("data-cap-index-layout", phone ? "accordion" : "frame");
+        // desktop can't show nothing: fall back to the first card
+        if (!phone && current < 0) current = 0;
+        rows.forEach((row, n) => setOpen(row, n === current, false));
+      }
+
+      const startItem = rows.findIndex((x) => x.item.hasAttribute("data-cap-index-start"));
+      const startAttr = parseInt(root.getAttribute("data-cap-index-open"), 10);
+      current = startItem > -1 ? startItem : (startAttr > 0 && startAttr <= rows.length ? startAttr - 1 : 0);
+      layout();
+
+      rows.forEach(({ tab }, i) => {
+        tab.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "touch" || phone) return;
+          activate(i);
+        }, on);
+        tab.addEventListener("click", (e) => {
+          e.preventDefault();
+          activate(i, { toggle: true });
+        }, on);
+        tab.addEventListener("keydown", (e) => {
+          const last = rows.length - 1;
+          let next = -1;
+          if (e.key === "ArrowDown" || e.key === "ArrowRight") next = i === last ? 0 : i + 1;
+          else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = i === 0 ? last : i - 1;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = last;
+          else if ((e.key === "Enter" || e.key === " ") && tab.tagName !== "BUTTON") {
+            e.preventDefault();
+            activate(i, { toggle: true });
+            return;
+          }
+          if (next < 0) return;
+          e.preventDefault();
+          activate(next, { focus: true });
+        }, on);
+      });
+
+      root.setAttribute("data-cap-index-ready", "");
+      built.push({ root, rows, layout, list });
+    });
+
+    if (!built.length) return;
+    const onMQ = () => built.forEach((b) => safe("cap index layout", b.layout));
+    if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onMQ, on);
+    else if (phoneMQ.addListener) {
+      phoneMQ.addListener(onMQ);
+      ac.signal.addEventListener("abort", () => phoneMQ.removeListener(onMQ));
+    }
+
+    cleanups.push(() => {
+      ac.abort();
+      built.forEach(({ root, rows, list }) => {
+        list.style.removeProperty("--cap-index-rows");
+        ["data-cap-index-ready", "data-cap-index-layout", "data-cap-index-current"].forEach((a) => root.removeAttribute(a));
+        rows.forEach(({ tab, panel }) => {
+          gsap.killTweensOf(panel);
+          gsap.set(panel, { clearProps: "height,overflow" });
+          ["aria-expanded", "data-state"].forEach((a) => { tab.removeAttribute(a); panel.removeAttribute(a); });
+        });
+      });
+    });
+  }
+
+  // -------------------------------------------------------------------
   // CAPABILITIES SLIDER (v0.17.2; started from Osmo's "draggable infinite GSAP slider",
   // Joseph 2026-12-08). Osmo's attributes, unchanged:
   //   [data-slider="list"] > [data-slider="slide"]   the track and its cards (CMS: the
@@ -2059,6 +2232,8 @@
       safe("directional hover", () => initDirectionalHover(container, cleanups));
       // Tabs are content, not decoration: they run under reduced motion too
       safe("logo tabs", () => initLogoTabs(container, cleanups));
+      // The index is content, not decoration: it runs under reduced motion too (instant swaps)
+      safe("capabilities index", () => initCapIndex(container, cleanups));
       // The slider is navigation, not decoration: it runs under reduced motion too (instant moves)
       safe("sliders", () => initSliders(container, cleanups, readies));
       // Runs under reduced motion too: it draws one still frame
