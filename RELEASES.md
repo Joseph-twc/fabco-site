@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.5.0** (2026-12-15): page-load intro. Blob bloom + nav drop (Global CSS section 18,
+  CSS only, from first paint; the blob waits 1.25 s on a page change). Home steel mark: heat
+  flash as the steel fill lands, then it cools (INTRO in the script). Fix: the mark's
+  wireframe draw-in never showed, because the invisible steel still wrote depth. Designer:
+  hero H1 + paragraph use data-reveal="lines" with data-reveal-ease="expo.out", the
+  featured card list data-reveal="stagger". Reduced motion: no intro, still mark.
+
 - **v1.4.0** (2026-12-15): Home "How we work" schedule chart (Figma 352:5068). New
   initSchedule + Global CSS section 17. Scroll-scrubbed playhead sweeps Kickoff to Closeout;
   each bar grows within its own span (read from its left/width % in the Designer) with a

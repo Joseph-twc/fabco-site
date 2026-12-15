@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.2.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.5.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -35,6 +35,7 @@
    15. Logo tabs (Home Markets)
    16. Capabilities slider (Osmo)
    17. Schedule chart (Home How we work): scroll draw + row hover heat
+   18. Page-load intro: blob bloom + nav drop
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -940,4 +941,27 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-schedule-bar],
   [data-schedule-heat] { transition: none; }
+}
+
+/* ------------------------- 18. Page-load intro (v1.5.0) -------------------------  */
+/* The rest of the intro is the reveals (section 11, REVEAL in the script) and the steel
+   mark's heat flash (INTRO in the script). These two are pure CSS, so they start at first
+   paint, before the script or the fonts arrive, and can't flash the finished state first.
+   - Blob bloom: every data-blob fades up from 72% size. On a page change the script sets
+     --fabco-intro-delay: 1.25s on the incoming page, so it blooms as the panel clears.
+   - Nav drop: the bar slides down once per hard load (the nav isn't swapped on page
+     changes, so it never replays). "backwards" fill: nothing is left on the nav after.
+   Uses the separate scale / translate properties, so the blobs' and nav's own transforms
+   (and the proposed blob drift on ::before/::after) are untouched.
+   Off in the Designer canvas and under reduced motion.
+   TUNE: durations and delays below. */
+@keyframes fabco-blob-bloom { from { opacity: 0; scale: 0.72; } }
+@keyframes fabco-nav-drop { from { translate: 0 -130%; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.wf-design-mode) [data-blob] {
+    animation: fabco-blob-bloom 2.4s cubic-bezier(0.16, 1, 0.3, 1) var(--fabco-intro-delay, 0s) backwards;
+  }
+  html:not(.wf-design-mode) .twostep-nav__wrap {
+    animation: fabco-nav-drop 0.9s cubic-bezier(0.625, 0.05, 0, 1) 0.55s backwards;
+  }
 }

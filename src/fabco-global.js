@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.4.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.5.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -53,6 +53,17 @@
     cardStagger: 0.1,        // gap between cards
     cardY: 1.5,              // how far the cards rise, in em (0 = fade only)
     start: "top 88%"         // starts when the element's top is 88% down the screen
+  };
+
+  // ===== INTRO SETTINGS (v1.5.0): the Home steel mark's heat flash. Edit here. =====
+  // The page-load intro is otherwise the reveals above (the hero H1 and paragraph carry
+  // data-reveal-ease="expo.out" in the Designer) plus two CSS animations: the blob bloom
+  // and the nav drop (Global CSS section 18). The mark draws in as a wireframe, fills
+  // with steel, then flashes hot as the fill lands and cools back to black.
+  const INTRO = {
+    heatPeak: 2.6,   // the orange light under the mark at the flash (it rests at 0.9)
+    glowPeak: 0.32,  // orange glow in the steel itself at the flash (0 = light only)
+    coolTime: 1.6    // seconds for the steel to cool back to rest
   };
 
   // ===== GRADIENT SETTINGS (v0.19.0): the defaults for data-gradient. Edit here. =====
@@ -1788,9 +1799,11 @@
       color: cssHex("--hero-mark-steel", MARK.steel), specular: cssHex("--hero-mark-shine", MARK.specular), shininess: 60,
       specularMap: tex, bumpMap: tex, bumpScale: 0.08 * MARK.rough,
       envMap: env, combine: THREE.AddOperation, reflectivity: MARK.reflectivity,
-      transparent: true, opacity: reduce ? 1 : 0
+      transparent: true, opacity: reduce ? 1 : 0,
+      emissive: heat, emissiveIntensity: 0  // the intro's heat flash (INTRO)
     });
-    group.add(new THREE.Mesh(solidGeo, steel));
+    const solid = new THREE.Mesh(solidGeo, steel);
+    group.add(solid);
     const lineMat = new THREE.LineBasicMaterial({ color: cssHex("--hero-mark-lines", MARK.line), transparent: true, opacity: lineOpacity });
     const lines = new THREE.LineSegments(edgeGeo, lineMat);
     group.add(lines);
@@ -1805,10 +1818,11 @@
       p.userData.rel = rel;
       scene.add(p);
       points.push(p);
+      return p;
     };
     addPoint(0xffffff, 1.0 * MARK.contrast, [-0.55, 0.75, 0.55]); // key, upper left, in front
     addPoint(0xffffff, 0.7 * MARK.contrast, [0.75, 0.35, 0.25]);  // strip, right
-    addPoint(heat, 0.9, [0.05, -0.9, -0.25]);                // heat from below
+    const heatLight = addPoint(heat, 0.9, [0.05, -0.9, -0.25]); // heat from below (flashes in the intro)
     addPoint(cssHex("--hero-mark-core", MARK.gold), 0.2, [0.7, -0.6, -0.6]);                  // hot core, lower right, behind
     const rim = new THREE.DirectionalLight(0xdfe6ee, 0.35 * MARK.contrast);
     rim.position.set(420, 260, -320);
@@ -1863,9 +1877,17 @@
       if (done) return;
       const t = (now - t0) / 1000;
       const draw = reduce ? 1 : ease(t / MARK.drawTime);
-      const fill = reduce ? 1 : ease((t - MARK.drawTime - 0.25) / MARK.fillTime);
+      const fillStart = MARK.drawTime + 0.25;
+      const fill = reduce ? 1 : ease((t - fillStart) / MARK.fillTime);
       lines.geometry.setDrawRange(0, Math.floor((edgeCount * draw) / 2) * 2);
+      // v1.5.0 fix: a mesh at opacity 0 still writes depth, which hid the wireframe draw-in
+      solid.visible = fill > 0;
       steel.opacity = fill;
+      // Heat flash: rises fast as the fill lands, then cools back to rest
+      const ft = t - (fillStart + MARK.fillTime * 0.55);
+      const hot = reduce || ft < 0 ? 0 : ft < 0.18 ? ft / 0.18 : Math.exp(-(ft - 0.18) / (INTRO.coolTime / 3.2));
+      heatLight.intensity = 0.9 + (INTRO.heatPeak - 0.9) * hot;
+      steel.emissiveIntensity = INTRO.glowPeak * hot * hot;
       lineMat.opacity = lineOpacity * (1 - fill * 0.85);
       cx += (tx - cx) * 0.04;
       cy += (ty - cy) * 0.04;
@@ -2195,6 +2217,8 @@
 
     // Pin the incoming page on top while the old one leaves
     gsap.set(next, { position: "fixed", top: 0, left: 0, right: 0 });
+    // The blob bloom (Global CSS section 18) waits for the panel to start clearing
+    next.style.setProperty("--fabco-intro-delay", "1.25s");
     if (lenis) lenis.stop();
 
     syncHead();
