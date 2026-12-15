@@ -23,7 +23,7 @@ preloads, Lenis CSS) stays inline in Webflow: it must run before first paint.
 | `staging` | `https://staging.fabco-site.pages.dev` | Webflow staging (`fabco-v2.webflow.io`) |
 | `main` | `https://fabco-site.pages.dev` | The custom domain (production), and the Designer preview |
 
-(If Cloudflare gave the project a different name, swap `fabco-site.pages.dev` for it.)
+Cloudflare project: `fabco-site` (Workers & Pages > fabco-site), created 2026-12-15.
 Add `?fabco=main` or `?fabco=staging` to any page address to force one branch for that load.
 
 ## Making a change (GitHub website, no tools needed)
