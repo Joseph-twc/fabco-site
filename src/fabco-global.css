@@ -428,7 +428,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   --hero-mark-steel: #111111;          /* body of the mark (the steel) */
   --hero-mark-shine: #6a6a6a;          /* highlight that slides across the steel */
   --hero-mark-lines: #161616;          /* wireframe lines drawn before the fill */
-  --hero-mark-lines-opacity: 0.75;     /* wireframe strength, 0 to 1 */
+  --hero-mark-lines-opacity: 1;     /* wireframe strength, 0 to 1 */
   --hero-mark-heat: var(--_color---accent);  /* orange glow reflected in the steel */
   --hero-mark-core: #ffb300;           /* small hot light low right, behind the mark */
 }
