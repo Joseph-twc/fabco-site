@@ -6,7 +6,7 @@ v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 - **v1.13.0** (2026-12-16): page transition gets the Full CTA's grid (Joseph). The script
   builds .grid-frame + four .grid-line + four .corner-icon-cta plus marks inside
   [data-transition-label], around the logo, with the CTA's Webflow classes. Lines grow out
-  from the logo to the panel edges (expo.out 1.1 s, 0.15 s in), plus marks turn in at 0.4 s.
+  from the logo to the panel edges (expo.out 1.1 s, 0.4 s in, as the panel settles), plus marks turn in at 0.65 s.
   Timing in TRANSITION_GRID; spacing and line strength in Global CSS section 20
   (--transition-grid-pad 3em, --transition-grid-line 0.25). Lines and marks use the label's
   color, so they follow the logo color set in the Designer. The panel now clips (overflow).

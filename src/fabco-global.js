@@ -2094,10 +2094,10 @@ void main() {`)
   // spacing: Global CSS section 20. If [data-transition-label] already holds an element
   // with data-transition-grid (built in the Designer), the script uses that instead.
   const TRANSITION_GRID = {
-    linesAt: 0.15,       // seconds after the panel starts rising
+    linesAt: 0.4,        // seconds after the panel starts rising (it covers the screen at 0.8)
     linesTime: 1.1,      // each line grows out from the logo to the panel edges
     linesEase: "expo.out",
-    plusAt: 0.4,         // plus marks turn in at the four corners
+    plusAt: 0.65,        // plus marks turn in at the four corners
     plusTime: 0.8,
     plusEase: "expo.out"
   };
