@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.11.0** (2026-12-16): hero mark intro ends with a light sweep instead of the orange
+  heat flash (Joseph: "like street lights on your car window"). One soft white band, plus a
+  fainter trailing echo, crosses the whole mark once as the steel fill lands. Settings in
+  INTRO (sweepAt, sweepTime, sweepWidth, sweepStrength, sweepAngle, sweepEcho). The heat
+  light under the mark now stays at rest. Draw-in a touch quicker: MARK.drawTime 2.2 → 2.0 s.
+
 - **v1.10.0** (2026-12-16): hero mark wireframe draws all at once (Joseph). Every edge grows
   from its start point to its end at the same time, instead of edges appearing one after
   another (the last edges crawled in on the ease's tail). Slower: MARK.drawTime 1.6 → 2.2 s.

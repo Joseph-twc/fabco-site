@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.10.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.11.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -57,14 +57,18 @@
     start: "top 88%"         // starts when the element's top is 88% down the screen
   };
 
-  // ===== INTRO SETTINGS (v1.5.0): the Home steel mark's heat flash. Edit here. =====
+  // ===== INTRO SETTINGS (v1.11.0): the Home steel mark's light sweep. Edit here. =====
   // The page-load intro is otherwise the reveals above plus two CSS animations: the blob bloom
   // and the nav drop (Global CSS section 18). The mark draws in as a wireframe, fills
-  // with steel, then flashes hot as the fill lands and cools back to black.
+  // with steel, then one band of light runs across it, like a streetlight passing over a
+  // car window. (Replaces the v1.5.0 orange heat flash, Joseph 2026-12-16.)
   const INTRO = {
-    heatPeak: 2.6,   // the orange light under the mark at the flash (it rests at 0.9)
-    glowPeak: 0.32,  // orange glow in the steel itself at the flash (0 = light only)
-    coolTime: 1.6    // seconds for the steel to cool back to rest
+    sweepAt: 0.6,       // the sweep starts at this share of the steel fill
+    sweepTime: 1.3,     // seconds for the band to cross the whole mark
+    sweepWidth: 0.16,   // band width, share of the mark's size (soft edges)
+    sweepStrength: 0.9, // brightness at the band's centre (0 = no sweep)
+    sweepAngle: 62,     // degrees from horizontal the band leans (90 = upright)
+    sweepEcho: 0.35     // a fainter second band trailing the first (0 = one band)
   };
 
   // ===== GRADIENT SETTINGS (v0.19.0): the defaults for data-gradient. Edit here. =====
@@ -1462,7 +1466,7 @@
     contrast: 1.0,
     heat: 0xf79520,    // colours here are fallbacks only: the Global CSS sets --hero-mark-steel/-shine/-lines/-heat/-core
     gold: 0xffb300,
-    drawTime: 2.2,     // s, wireframe draw-in: every edge grows at once, start to end (v1.10.0)
+    drawTime: 2.0,     // s, wireframe draw-in: every edge grows at once, start to end (v1.10.0)
     fillAt: 0.8,       // the steel fill starts at this share of drawTime (lines are ~99% drawn by then)
     fillTime: 1.1,     // s, steel fill
     turn: 0.35,        // rad toward the cursor
@@ -1666,9 +1670,41 @@
       color: cssHex("--hero-mark-steel", MARK.steel), specular: cssHex("--hero-mark-shine", MARK.specular), shininess: 60,
       specularMap: tex, bumpMap: tex, bumpScale: 0.08 * MARK.rough,
       envMap: env, combine: THREE.AddOperation, reflectivity: MARK.reflectivity,
-      transparent: true, opacity: reduce ? 1 : 0,
-      emissive: heat, emissiveIntensity: 0  // the intro's heat flash (INTRO)
+      transparent: true, opacity: reduce ? 1 : 0
     });
+    // Intro light sweep (v1.11.0): a soft band of white added on top of the steel, measured
+    // in screen space across the mark, so it crosses every face like a passing light.
+    // uSweep is the band's position in mark radii from its centre (-1.3 = off the near side).
+    const sweepU = {
+      uSweep: { value: -9 },
+      uSweepCenter: { value: new THREE.Vector2() },
+      uSweepRadius: { value: 1 },
+      uSweepDir: { value: new THREE.Vector2(1, 0) },
+      uSweepWidth: { value: INTRO.sweepWidth },
+      uSweepStrength: { value: INTRO.sweepStrength },
+      uSweepEcho: { value: INTRO.sweepEcho }
+    };
+    {
+      const a = THREE.MathUtils.degToRad(90 - INTRO.sweepAngle); // the band's normal, left to right
+      sweepU.uSweepDir.value.set(Math.cos(a), -Math.sin(a));
+    }
+    steel.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, sweepU);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("void main() {", `uniform float uSweep, uSweepRadius, uSweepWidth, uSweepStrength, uSweepEcho;
+uniform vec2 uSweepCenter, uSweepDir;
+void main() {`)
+        .replace("#include <envmap_fragment>", `#include <envmap_fragment>
+  {
+    float s = dot(-vViewPosition.xy - uSweepCenter, uSweepDir) / uSweepRadius;
+    float w = max(uSweepWidth, 0.001);
+    float d1 = (s - uSweep) / w;
+    float d2 = (s - uSweep + 3.2 * w) / (w * 0.7);
+    float band = exp(-d1 * d1) + uSweepEcho * exp(-d2 * d2);
+    float facing = 0.55 + 0.45 * max(dot(normal, normalize(vec3(-0.35, 0.5, 1.0))), 0.0);
+    outgoingLight += vec3(0.93, 0.96, 1.0) * band * facing * uSweepStrength;
+  }`);
+    };
     const solid = new THREE.Mesh(solidGeo, steel);
     group.add(solid);
     const lineMat = new THREE.LineBasicMaterial({ color: cssHex("--hero-mark-lines", MARK.line), transparent: true, opacity: lineOpacity });
@@ -1705,7 +1741,7 @@
     };
     addPoint(0xffffff, 1.0 * MARK.contrast, [-0.55, 0.75, 0.55]); // key, upper left, in front
     addPoint(0xffffff, 0.7 * MARK.contrast, [0.75, 0.35, 0.25]);  // strip, right
-    const heatLight = addPoint(heat, 0.9, [0.05, -0.9, -0.25]); // heat from below (flashes in the intro)
+    addPoint(heat, 0.9, [0.05, -0.9, -0.25]); // heat from below
     addPoint(cssHex("--hero-mark-core", MARK.gold), 0.2, [0.7, -0.6, -0.6]);                  // hot core, lower right, behind
     const rim = new THREE.DirectionalLight(0xdfe6ee, 0.35 * MARK.contrast);
     rim.position.set(420, 260, -320);
@@ -1736,6 +1772,8 @@
       const offY = cssNum("--hero-mark-y", narrow ? 0.12 : MARK.offsetY);
       group.scale.setScalar((visW * size) / W);
       group.position.set(visW * offX, visH * offY, 0);
+      sweepU.uSweepCenter.value.set(group.position.x, group.position.y);
+      sweepU.uSweepRadius.value = (Math.hypot(W, H) / 2) * group.scale.x;
       points.forEach((p) => {
         const [x, y, z] = p.userData.rel;
         p.position.set(group.position.x + x * 520 * 1.1, group.position.y + y * 520, z * 520 * 1.6);
@@ -1766,11 +1804,11 @@
       // v1.5.0 fix: a mesh at opacity 0 still writes depth, which hid the wireframe draw-in
       solid.visible = fill > 0;
       steel.opacity = fill;
-      // Heat flash: rises fast as the fill lands, then cools back to rest
-      const ft = t - (fillStart + MARK.fillTime * 0.55);
-      const hot = reduce || ft < 0 ? 0 : ft < 0.18 ? ft / 0.18 : Math.exp(-(ft - 0.18) / (INTRO.coolTime / 3.2));
-      heatLight.intensity = 0.9 + (INTRO.heatPeak - 0.9) * hot;
-      steel.emissiveIntensity = INTRO.glowPeak * hot * hot;
+      // Light sweep: one pass across the mark as the fill lands (eased in and out)
+      const st = reduce ? 1 : (t - (fillStart + MARK.fillTime * INTRO.sweepAt)) / INTRO.sweepTime;
+      const se = st <= 0 ? 0 : st >= 1 ? 1 : st < 0.5 ? 2 * st * st : 1 - Math.pow(-2 * st + 2, 2) / 2;
+      const sweepRun = 2.6 + (INTRO.sweepEcho > 0 ? 3.2 * INTRO.sweepWidth : 0);
+      sweepU.uSweep.value = st <= 0 || st >= 1 ? -9 : -1.3 + sweepRun * se;
       lineMat.opacity = lineOpacity * (1 - fill * 0.85);
       cx += (tx - cx) * 0.04;
       cy += (ty - cy) * 0.04;
