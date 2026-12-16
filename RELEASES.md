@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.15.1** (2026-12-16): fix v1.15.0 plus marks not showing. Webflow's .w-embed clearfix
+  sets display: table on ::before/::after, which shrank the bars to 0 length. Bars now
+  display: block with width/height 100%.
+
 - **v1.15.0** (2026-12-16): corner plus marks line up with their borders (Joseph: the nav
   corners looked rounded). The marks were centred half a line off the border, with bars
   1/11 of the icon (0.83px at 1024px). Global CSS section 21 now draws every .corner-icon,

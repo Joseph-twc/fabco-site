@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.15.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.15.1)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1069,17 +1069,20 @@ h1[tabindex="-1"]:focus { outline: none; }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta)::before,
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta)::after {
   content: "";
+  display: block;      /* Webflow's .w-embed clearfix sets display: table, which collapses the bars */
   position: absolute;
   background-color: currentColor;
   pointer-events: none;
 }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta)::before {
-  left: 0; right: 0; top: 50%;
+  left: 0; top: 50%;
+  width: 100%;
   height: var(--corner-line);
   margin-top: calc(var(--corner-line) / -2);
 }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta)::after {
-  top: 0; bottom: 0; left: 50%;
+  top: 0; left: 50%;
+  height: 100%;
   width: var(--corner-line);
   margin-left: calc(var(--corner-line) / -2);
 }
