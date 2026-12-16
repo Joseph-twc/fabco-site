@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.8.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.9.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -33,7 +33,7 @@
    13. Card arrow swap
    14. Hover line (rows: accent line on hover)
    15. Logo tabs (Home Markets)
-   16. Capabilities slider (Osmo) — hidden since v1.7.0; delete once the index is approved
+   16. (removed in v1.9.0: Capabilities slider, replaced by 19)
    17. Schedule chart (Home How we work): scroll draw + row hover heat
    18. Page-load intro: blob bloom + nav drop
    19. Capabilities index (Home): index rows + one card frame, accordion on phone
@@ -823,60 +823,6 @@ h1[tabindex="-1"]:focus { outline: none; }
   [data-logo-tabs-ready] [data-logo-tabs-panel][data-state] { transform: none !important; }
 }
 
-/* ------------------------- 16. Capabilities slider (Osmo) -------------------------  */
-/* Joseph's Osmo CSS, moved here from the Designer (delete the embed there).
-   The script (initSliders) marks each card data-state="active" | "inactive" and the list
-   data-slider-ready; anything keyed to them waits for the script, so the Designer and a
-   failed script show plain cards. */
-[data-slider="list"] { cursor: grab; }
-[data-slider="list"]:active { cursor: grabbing; }
-/* No ghost image when a drag starts on a photo */
-[data-slider="slide"] img { -webkit-user-drag: none; user-select: none; }
-
-/* No card is dimmed (Joseph, 2026-12-08: Osmo's 0.2 opacity on inactive cards is gone).
-   The current card (first in view) still gets data-state="active" if a style needs it. */
-
-/* Optional: an element with data-slider-caption inside a card slides in from the left when
-   that card becomes the current one (Osmo's .slide__caption; the FabCo cards don't use one yet) */
-[data-slider-caption] {
-  transition:
-    transform 0.525s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1)),
-    opacity 0.525s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
-  transition-delay: 0s;
-}
-[data-slider-ready] [data-slider="slide"] [data-slider-caption] { opacity: 0; transform: translateX(-25%); }
-[data-slider-ready] [data-slider="slide"][data-state="active"] [data-slider-caption] {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: 0.3s;
-}
-
-/* Prev / next buttons. Hover only on devices that really hover (no sticky state after a tap) */
-.slider__btn,
-.slider__btn-overlay {
-  transition:
-    transform 0.475s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1)),
-    opacity 0.475s var(--cubic-default, cubic-bezier(0.625, 0.05, 0, 1));
-}
-@media (hover: hover) {
-  .slider__btn:hover { transform: scale(0.85); }
-  .slider__btn:hover .slider__btn-overlay { transform: scale(1.4); }
-  .slider__overlay-nav:has(.slider__btn:hover) .slider__btn:not(:hover) { opacity: 0.4; }
-}
-.slider__btn:active { transform: scale(0.85); }
-.slider__btn:focus { outline: none; }
-.slider__btn:focus-visible {
-  outline: 2px solid var(--_color---text-primary, #161616);
-  outline-offset: 4px;
-}
-
-/* Reduced motion: fades only, nothing slides or scales */
-@media (prefers-reduced-motion: reduce) {
-  [data-slider-ready] [data-slider="slide"] [data-slider-caption],
-  .slider__btn,
-  .slider__btn-overlay { transform: none !important; }
-}
-
 /* ------------------------- 17. Schedule chart (Home "How we work") -------------------------
    Layout, colours and where each bar starts and ends are Designer classes. This section only
    adds the motion (site script initSchedule):
@@ -987,7 +933,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 
 /* ------------------------- 19. Capabilities index (Home, v1.7.1) -------------------------  */
-/* Replaces the slider (section 16). One CMS list, two layouts (see initCapIndex):
+/* Replaced the old slider (removed in v1.9.0). One CMS list, two layouts (see initCapIndex):
    - 768px and up: the index rows stack in the left column, every card sits in one frame
      on the right; hovering (mouse) or clicking a row swaps its card in.
    - 767px and below: an accordion; a row's card opens under it.

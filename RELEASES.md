@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.9.0** (2026-12-16): removed the old Capabilities slider (Joseph approved the index on
+  staging). Deleted initSliders, SLIDER and the Draggable/InertiaPlugin registration from the
+  script, and Global CSS section 16. Draggable and InertiaPlugin are no longer loaded in the
+  footer snippet.
+
 - **v1.8.0** (2026-12-15): one row hover language (Joseph). New data-hover-line (Global CSS
   section 14): accent line grows along a row's bottom edge, like the Markets tabs and the
   Capabilities index. Home Services rows use it. Removed the Osmo directional tile hover

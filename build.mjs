@@ -19,7 +19,7 @@ fs.mkdirSync("dist");
 const js = fs.readFileSync("src/fabco-global.js", "utf8");
 const outJs = await minify(js, {
   compress: false,
-  mangle: { reserved: ["REVEAL", "SLIDER", "GRADIENT", "BLOB_GRAIN", "SCHEDULE", "CAP_INDEX"] },
+  mangle: { reserved: ["REVEAL", "GRADIENT", "BLOB_GRAIN", "SCHEDULE", "CAP_INDEX"] },
   format: { comments: false }
 });
 fs.writeFileSync("dist/fabco.min.js", banner + outJs.code + "\n");
