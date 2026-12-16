@@ -3,6 +3,14 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.12.0** (2026-12-16): page transition gets the Full CTA's grid (Joseph). The script
+  builds .grid-frame + four .grid-line + four .corner-icon-cta plus marks inside
+  [data-transition-label], around the logo, with the CTA's Webflow classes. Lines grow out
+  from the logo to the panel edges (expo.out 1.1 s, 0.15 s in), plus marks turn in at 0.4 s.
+  Timing in TRANSITION_GRID; spacing and line strength in Global CSS section 20
+  (--transition-grid-pad 3em, --transition-grid-line 0.25). Lines and marks use the label's
+  color, so they follow the logo color set in the Designer. The panel now clips (overflow).
+
 - **v1.11.1** (2026-12-16): whole mark intro about 20% quicker (Joseph): drawTime 2.0 -> 1.6 s,
   fillTime 1.1 -> 0.9 s, sweepTime 1.3 -> 1.05 s. The sweep now ends ~2.9 s after the draw starts (was ~3.6 s).
 

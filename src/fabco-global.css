@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.9.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.12.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -37,6 +37,7 @@
    17. Schedule chart (Home How we work): scroll draw + row hover heat
    18. Page-load intro: blob bloom + nav drop
    19. Capabilities index (Home): index rows + one card frame, accordion on phone
+   20. Page transition: CTA grid around the logo
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -1014,3 +1015,28 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-cap-index] { --cap-index-out: 0.01ms; --cap-index-line-dur: 0.01ms; }
 }
+
+/* ------------------------- 20. Page transition: CTA grid around the logo -------------------------  */
+/* v1.12.0. The script builds the Full CTA's grid (Webflow classes .grid-frame, .grid-line,
+   .corner-icon-cta) inside [data-transition-label], around the logo, and draws it in as the
+   panel rises. Lines and plus marks take the logo's color (the .transition__label color in
+   the Designer), so changing that one color changes all three.
+   Tune here: --transition-grid-pad = space between the logo and the frame,
+   --transition-grid-line = line strength (the CTA uses white at 28%). */
+[data-transition-wrap] {
+  --transition-grid-pad: 3em;
+  --transition-grid-line: 0.25;
+}
+/* The lines run 100vw / 100vh past the frame: keep them on the orange */
+[data-transition-panel] { overflow: clip; }
+[data-transition-label] {
+  position: relative;
+  display: flex;
+  padding: var(--transition-grid-pad);
+}
+[data-transition-grid] .grid-line {
+  background-color: currentColor;
+  opacity: var(--transition-grid-line);
+  will-change: transform;
+}
+[data-transition-grid] .corner-icon-cta { color: inherit; }

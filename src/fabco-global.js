@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.11.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.12.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -8,6 +8,7 @@
 // Markup it expects (all outside the Barba container unless noted):
 //   body[data-barba="wrapper"]
 //   [data-transition-wrap] > [data-transition-panel], [data-transition-label] > [data-transition-label-text]
+//     (the script adds the CTA grid inside [data-transition-label]; see TRANSITION_GRID)
 //   [data-twostep-nav] … [data-nav-status] … [data-nav-toggle="toggle"|"close"]  (nav, once built)
 //   main[data-barba="container"][data-barba-namespace][data-page-name="Home"][data-page-theme="light"]
 //   Reveals: data-reveal="lines" | "stagger" (+ data-reveal-delay, data-reveal-stagger,
@@ -2048,6 +2049,49 @@ void main() {`)
     };
   }
 
+  // ===== TRANSITION GRID (v1.12.0): the Full CTA's grid around the transition logo =====
+  // Built from the same Webflow classes as the CTA (.grid-frame, .grid-line,
+  // .corner-icon-cta), so Designer changes to those classes show here too. Color and
+  // spacing: Global CSS section 20. If [data-transition-label] already holds an element
+  // with data-transition-grid (built in the Designer), the script uses that instead.
+  const TRANSITION_GRID = {
+    linesAt: 0.15,       // seconds after the panel starts rising
+    linesTime: 1.1,      // each line grows out from the logo to the panel edges
+    linesEase: "expo.out",
+    plusAt: 0.4,         // plus marks turn in at the four corners
+    plusTime: 0.8,
+    plusEase: "expo.out"
+  };
+  const PLUS_SVG = '<svg width="100%" height="100%" viewBox="0 0 11 11" fill="none" aria-hidden="true"><rect y="5" width="11" height="1" fill="currentColor"/><rect x="5" width="1" height="11" fill="currentColor"/></svg>';
+
+  function transitionGrid(t) {
+    if (!t.label) return null;
+    let frame = t.label.querySelector("[data-transition-grid]");
+    if (!frame) {
+      frame = document.createElement("div");
+      frame.className = "grid-frame";
+      frame.setAttribute("data-transition-grid", "");
+      frame.setAttribute("aria-hidden", "true");
+      ["is-top", "is-bottom", "is-left", "is-right"].forEach((side) => {
+        const line = document.createElement("div");
+        line.className = "grid-line " + side;
+        frame.appendChild(line);
+      });
+      ["is-top-left", "is-top-right", "is-bottom-left", "is-bottom-right"].forEach((corner) => {
+        const plus = document.createElement("div");
+        plus.className = "corner-icon-cta " + corner;
+        plus.innerHTML = PLUS_SVG;
+        frame.appendChild(plus);
+      });
+      t.label.appendChild(frame);
+    }
+    return {
+      across: frame.querySelectorAll(".grid-line.is-top, .grid-line.is-bottom"),
+      down: frame.querySelectorAll(".grid-line.is-left, .grid-line.is-right"),
+      plus: frame.querySelectorAll(".corner-icon-cta")
+    };
+  }
+
   function resetPage(container) {
     window.scrollTo(0, 0);
     gsap.set(container, { clearProps: "position,top,left,right,transform,y" });
@@ -2072,6 +2116,15 @@ void main() {`)
     tl.set(next, { autoAlpha: 0 }, 0);
     tl.fromTo(t.panel, { yPercent: 0 }, { yPercent: -100, duration: 0.8 }, 0);
     if (t.label) tl.fromTo(t.label, { autoAlpha: 0 }, { autoAlpha: 1 }, "<+=0.2");
+    const grid = safe("transition grid", () => transitionGrid(t));
+    if (grid) {
+      const G = TRANSITION_GRID;
+      tl.fromTo(grid.across, { scaleX: 0 }, { scaleX: 1, duration: G.linesTime, ease: G.linesEase }, G.linesAt);
+      tl.fromTo(grid.down, { scaleY: 0 }, { scaleY: 1, duration: G.linesTime, ease: G.linesEase }, G.linesAt);
+      tl.fromTo(grid.plus, { autoAlpha: 0, rotate: -90, scale: 0.4 }, {
+        autoAlpha: 1, rotate: 0, scale: 1, duration: G.plusTime, ease: G.plusEase
+      }, G.plusAt);
+    }
     tl.fromTo(current, { y: "0vh" }, { y: "-15vh", duration: 0.8 }, 0);
 
     return tl; // added: the boilerplate returns its timeline so Barba waits for the leave
