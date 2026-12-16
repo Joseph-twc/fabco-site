@@ -65,8 +65,8 @@
   const INTRO = {
     sweepAt: 0.6,       // the sweep starts at this share of the steel fill
     sweepTime: 1.3,     // seconds for the band to cross the whole mark
-    sweepWidth: 0.16,   // band width, share of the mark's size (soft edges)
-    sweepStrength: 0.9, // brightness at the band's centre (0 = no sweep)
+    sweepWidth: 0.07,   // band width, share of the mark's radius (a bright core with a soft glow around it)
+    sweepStrength: 1.0, // brightness at the band's centre (0 = no sweep)
     sweepAngle: 62,     // degrees from horizontal the band leans (90 = upright)
     sweepEcho: 0.35     // a fainter second band trailing the first (0 = one band)
   };
@@ -1700,7 +1700,7 @@ void main() {`)
     float w = max(uSweepWidth, 0.001);
     float d1 = (s - uSweep) / w;
     float d2 = (s - uSweep + 3.2 * w) / (w * 0.7);
-    float band = exp(-d1 * d1) + uSweepEcho * exp(-d2 * d2);
+    float band = exp(-d1 * d1) + 0.22 * exp(-d1 * d1 / 16.0) + uSweepEcho * exp(-d2 * d2);
     float facing = 0.55 + 0.45 * max(dot(normal, normalize(vec3(-0.35, 0.5, 1.0))), 0.0);
     outgoingLight += vec3(0.93, 0.96, 1.0) * band * facing * uSweepStrength;
   }`);
@@ -1807,7 +1807,7 @@ void main() {`)
       // Light sweep: one pass across the mark as the fill lands (eased in and out)
       const st = reduce ? 1 : (t - (fillStart + MARK.fillTime * INTRO.sweepAt)) / INTRO.sweepTime;
       const se = st <= 0 ? 0 : st >= 1 ? 1 : st < 0.5 ? 2 * st * st : 1 - Math.pow(-2 * st + 2, 2) / 2;
-      const sweepRun = 2.6 + (INTRO.sweepEcho > 0 ? 3.2 * INTRO.sweepWidth : 0);
+      const sweepRun = 2.6 + 3.2 * INTRO.sweepWidth;
       sweepU.uSweep.value = st <= 0 || st >= 1 ? -9 : -1.3 + sweepRun * se;
       lineMat.opacity = lineOpacity * (1 - fill * 0.85);
       cx += (tx - cx) * 0.04;
