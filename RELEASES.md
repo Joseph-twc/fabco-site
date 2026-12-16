@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.16.0** (2026-12-16): header photos and buttons join the page-load sequence (Joseph).
+  New data-reveal="image" on a photo's wrapper (or the img): it uncovers from the bottom up
+  (clip-path) while the photo settles from 1.15 zoom, expo.out 1.4 s (REVEAL.imageDuration,
+  imageEase, imageScale). Plays with the first screen at its data-reveal-delay, or on scroll.
+  Buttons use the existing data-reveal="stagger" on the button row.
+
 - **v1.15.1** (2026-12-16): fix v1.15.0 plus marks not showing. Webflow's .w-embed clearfix
   sets display: table on ::before/::after, which shrank the bars to 0 length. Bars now
   display: block with width/height 100%.

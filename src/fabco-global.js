@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.15.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.16.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -11,7 +11,7 @@
 //     (the script adds the CTA grid inside [data-transition-label]; see TRANSITION_GRID)
 //   [data-twostep-nav] … [data-nav-status] … [data-nav-toggle="toggle"|"close"]  (nav, once built)
 //   main[data-barba="container"][data-barba-namespace][data-page-name="Home"][data-page-theme="light"]
-//   Reveals: data-reveal="lines" | "stagger" (+ data-reveal-delay, data-reveal-stagger,
+//   Reveals: data-reveal="lines" | "chars" | "image" | "stagger" (+ data-reveal-delay, data-reveal-stagger,
 //     data-reveal-y; data-reveal-item marks stagger items by hand). See initReveals.
 //   Card hover: [data-card-hover] > … [data-card-hover-media] (photo wrapper)
 //   Hover line: data-hover-line on a row (CSS only, Global CSS section 14)
@@ -56,6 +56,9 @@
     cardEase: "osmo",
     cardStagger: 0.1,        // gap between cards
     cardY: 1.5,              // how far the cards rise, in em (0 = fade only)
+    imageDuration: 1.4,      // v1.16.0 data-reveal="image": the photo uncovering from the bottom
+    imageEase: "expo.out",
+    imageScale: 1.15,        // ...while the photo settles from this zoom to 1
     start: "top 88%"         // starts when the element's top is 88% down the screen
   };
 
@@ -708,7 +711,11 @@
   //                          paragraph/heading inside reveals in turn)
   //   data-reveal="chars"    (or "letters", v1.6.0) on a one-line heading: the characters
   //                          rise one after another, same ease and duration as lines
-  //   data-reveal="stagger"  on the element that holds the cards. Items are:
+  //   data-reveal="image"    (v1.16.0) on a photo's wrapper (or the img itself): it
+  //                          uncovers from the bottom up while the photo settles from a
+  //                          slight zoom. Header photos use it with data-reveal-delay.
+  //   data-reveal="stagger"  on the element that holds the cards (or a button row:
+  //                          each button rises in turn). Items are:
   //                          any [data-reveal-item] inside it, else the Collection
   //                          Items of a CMS list inside it, else its direct children
   //   Options (all optional, on the same element):
@@ -898,6 +905,31 @@
     return { items, stagger, show };
   }
 
+  // data-reveal="image" (v1.16.0): the box is clipped from the top down to nothing and
+  // opens upwards; the photo inside (or the element itself, if it is the img) settles
+  // from REVEAL.imageScale to 1. Scale and clip only, so a parallax on the same photo
+  // (yPercent) keeps working.
+  function revealImage(el) {
+    const media = el.matches("img, picture, video") ? null : el.querySelector("img, video");
+    const duration = numAttr(el, "data-reveal-duration", REVEAL.imageDuration);
+    const ease = el.getAttribute("data-reveal-ease") || REVEAL.imageEase;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, {
+      clipPath: "inset(0% 0% 0% 0%)", duration, ease, clearProps: "clipPath"
+    }, 0);
+    tl.fromTo(media || el, { scale: REVEAL.imageScale }, {
+      scale: 1, duration: duration * 1.15, ease
+    }, 0);
+    tl.progress(0).pause();
+    el.setAttribute("data-reveal-ready", "");
+    let played = false;
+    return {
+      splits: [],
+      kill: () => tl.kill(),
+      play() { if (!played) { played = true; tl.play(); } }
+    };
+  }
+
   // Builds every reveal in the container. Returns ready(): call it once the page
   // is at the top and ScrollTrigger has refreshed, to arm the scroll-ins.
   function initReveals(container, opts, cleanups) {
@@ -910,9 +942,11 @@
       const type = el.getAttribute("data-reveal");
       const extra = numAttr(el, "data-reveal-delay", 0);
 
-      if (type === "lines" || type === "chars" || type === "letters") {
+      if (type === "lines" || type === "chars" || type === "letters" || type === "image") {
         const first = inFirstScreen(el, container);
-        const r = type === "lines" ? revealLines(el, !first) : revealChars(el);
+        const r = type === "image" ? revealImage(el)
+          : type === "lines" ? revealLines(el, !first) : revealChars(el);
+        if (r.kill) cleanups.push(r.kill);
         cleanups.push(() => r.splits.forEach((sp) => sp.revert()));
         if (first) gsap.delayedCall(startDelay + extra, r.play);
         else later.push(() => ScrollTrigger.create({
