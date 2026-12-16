@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.7.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.8.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -13,8 +13,7 @@
 //   Reveals: data-reveal="lines" | "stagger" (+ data-reveal-delay, data-reveal-stagger,
 //     data-reveal-y; data-reveal-item marks stagger items by hand). See initReveals.
 //   Card hover: [data-card-hover] > … [data-card-hover-media] (photo wrapper)
-//   Directional hover: [data-directional-hover] (data-type="all"|"x"|"y") >
-//     [data-directional-hover-item] > [data-directional-hover-tile]
+//   Hover line: data-hover-line on a row (CSS only, Global CSS section 14)
 //   Card arrow: .card-arrow_wrapper (or [data-card-arrow]) > … .arrow-icon
 //     (or [data-card-arrow-icon]), anywhere inside the card
 //   Capabilities index: [data-cap-index] > [data-cap-index-list] > [data-cap-index-item] >
@@ -983,97 +982,6 @@
         wrap.removeAttribute("data-card-arrow-ready");
         wrap.style.removeProperty("--card-arrow-travel");
         if (addedHover) addedHover.removeAttribute("data-card-hover");
-      });
-    });
-  }
-
-  // -------------------------------------------------------------------
-  // DIRECTIONAL LIST HOVER (Osmo resource, v0.15.0). Attributes unchanged:
-  //   [data-directional-hover]                the list (data-type: all | x | y)
-  //     [data-directional-hover-item]          each row/card (CMS items are fine)
-  //       [data-directional-hover-tile]        the fill that slides in
-  // The tile slides in from the edge the cursor crossed and out through the edge
-  // it leaves by; the item gets data-status="enter-top", "leave-left" etc. for
-  // any extra styling. FabCo changes to Osmo's script:
-  //   - built per page from initPage, listeners and inline styles removed on leave
-  //   - mouse/pen only: a tap on touch never leaves a tile stuck half-way
-  //   - keyboard: focusing a link in the item slides the tile in from the bottom
-  //   - reduced motion: the tile still shows, without sliding (Global CSS 14)
-  // -------------------------------------------------------------------
-
-  const DIR_TRANSFORM = {
-    top: "translateY(-100%)",
-    bottom: "translateY(100%)",
-    left: "translateX(-100%)",
-    right: "translateX(100%)"
-  };
-
-  function hoverDirection(e, el, type) {
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (type === "y") return y < r.height / 2 ? "top" : "bottom";
-    if (type === "x") return x < r.width / 2 ? "left" : "right";
-    const d = { top: y, right: r.width - x, bottom: r.height - y, left: x };
-    return Object.keys(d).reduce((a, b) => (d[a] <= d[b] ? a : b));
-  }
-
-  function initDirectionalHover(container, cleanups) {
-    const lists = container.querySelectorAll("[data-directional-hover]");
-    if (!lists.length) return;
-    const ac = new AbortController();
-    const on = { signal: ac.signal };
-    const touched = [];
-
-    lists.forEach((list) => {
-      const type = list.getAttribute("data-type") || "all";
-      list.querySelectorAll("[data-directional-hover-item]").forEach((item) => {
-        const tile = item.querySelector("[data-directional-hover-tile]");
-        if (!tile) return;
-        touched.push([item, tile]);
-        let shown = false;
-
-        const enter = (dir) => {
-          // jump to the entry edge with no transition, then slide in
-          tile.style.transition = "none";
-          tile.style.transform = DIR_TRANSFORM[dir] || "translate(0, 0)";
-          void tile.offsetHeight;
-          tile.style.transition = "";
-          tile.style.transform = "translate(0%, 0%)";
-          item.setAttribute("data-status", "enter-" + dir);
-          shown = true;
-        };
-        const leave = (dir) => {
-          item.setAttribute("data-status", "leave-" + dir);
-          tile.style.transform = DIR_TRANSFORM[dir] || "translate(0, 0)";
-          shown = false;
-        };
-
-        item.addEventListener("pointerenter", (e) => {
-          if (e.pointerType === "touch") return;
-          enter(hoverDirection(e, item, type));
-        }, on);
-        item.addEventListener("pointerleave", (e) => {
-          if (e.pointerType === "touch" || !shown) return;
-          if (item.matches(":focus-within")) return; // keyboard focus keeps it open
-          leave(hoverDirection(e, item, type));
-        }, on);
-        // Keyboard: in from the bottom while a link inside has visible focus
-        item.addEventListener("focusin", (e) => {
-          if (!shown && e.target.matches && e.target.matches(":focus-visible")) enter("bottom");
-        }, on);
-        item.addEventListener("focusout", (e) => {
-          if (shown && !item.contains(e.relatedTarget) && !item.matches(":hover")) leave("bottom");
-        }, on);
-      });
-    });
-
-    cleanups.push(() => {
-      ac.abort();
-      touched.forEach(([item, tile]) => {
-        item.removeAttribute("data-status");
-        tile.style.removeProperty("transition");
-        tile.style.removeProperty("transform");
       });
     });
   }
@@ -2284,8 +2192,6 @@
     const ctx = gsap.context(() => {
       initNavTheme(container);
       safe("hero mark", () => initHeroMark(container, opts, cleanups));
-      // Runs under reduced motion too: the CSS drops the slide, the tile still shows
-      safe("directional hover", () => initDirectionalHover(container, cleanups));
       // Tabs are content, not decoration: they run under reduced motion too
       safe("logo tabs", () => initLogoTabs(container, cleanups));
       // The index is content, not decoration: it runs under reduced motion too (instant swaps)

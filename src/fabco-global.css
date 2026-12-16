@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.7.1)
+  FABCO — GLOBAL CSS  (fabco-site v1.8.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -31,7 +31,7 @@
    11. Scroll reveals (lines, card stagger)
    12. Card hover: heat from the cursor side
    13. Card arrow swap
-   14. Directional list hover (Osmo)
+   14. Hover line (rows: accent line on hover)
    15. Logo tabs (Home Markets)
    16. Capabilities slider (Osmo) — hidden since v1.7.0; delete once the index is approved
    17. Schedule chart (Home How we work): scroll draw + row hover heat
@@ -682,22 +682,39 @@ h1[tabindex="-1"]:focus { outline: none; }
   [data-card-arrow-ready] [data-card-arrow-main],
   [data-card-arrow-ready] [data-card-arrow-clone] { transition: none; }
 }
-/* ------------------------- 14. Directional list hover (Osmo) -------------------------  */
-/* Joseph's Osmo resource (2026-12-04), used on the Services list and elsewhere. Markup:
-   [data-directional-hover] > [data-directional-hover-item] > [data-directional-hover-tile].
-   The script (footer v0.15.0) slides the tile in from the edge the cursor crossed. The
-   tile rests hidden above the item, so the item must clip it (overflow: hidden on the
-   item's Webflow class) and the tile is usually absolute, inset 0, behind the content.
-   TUNE: speed and curve on the transition line below (Osmo default 0.5s, expo-like out). */
-[data-directional-hover-tile] {
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: translateY(-100%);
-  will-change: transform;
+/* ------------------------- 14. Hover line (v1.8.0) -------------------------  */
+/* The site's one hover language for rows: an accent line grows along the row's bottom edge
+   from the left, and leaves to the right (same curve and line as the Markets tabs and the
+   Capabilities index). Replaces the Osmo directional tile (Joseph, 2026-12-15).
+   Markup: data-hover-line on the row (a link or block). Mouse hover and keyboard focus.
+   TUNE: --hover-line-* below. */
+:root {
+  --hover-line-height: 2px;
+  --hover-line-dur: 0.4s;
+  --hover-line-ease: cubic-bezier(0.75, 0, 0.25, 1);
 }
-/* Reduced motion: the tile appears and disappears in place instead of sliding */
+[data-hover-line] { position: relative; }
+[data-hover-line]::after {
+  content: "";
+  position: absolute;
+  z-index: 3;          /* over the next row's top border */
+  left: 0; right: 0; bottom: 0;
+  height: var(--hover-line-height);
+  background-color: var(--_color---accent, #f79520);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--hover-line-dur) var(--hover-line-ease);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-hover-line]:hover::after { transform: scaleX(1); transform-origin: left center; }
+}
+[data-hover-line]:focus-visible::after,
+[data-hover-line]:has(:focus-visible)::after { transform: scaleX(1); transform-origin: left center; }
 @media (prefers-reduced-motion: reduce) {
-  [data-directional-hover-tile] { transition: none !important; }
+  [data-hover-line]::after { transition-duration: 0.01ms; }
 }
+
 /* ------------------------- 15. Logo tabs (Home Markets) -------------------------  */
 /* Figma 352:4832, motion after the inspiration site (fabric.codebydennis.com, "core"
    section). Markup (see the element tree): [data-logo-tabs] > the mark, the tab row and the

@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.8.0** (2026-12-15): one row hover language (Joseph). New data-hover-line (Global CSS
+  section 14): accent line grows along a row's bottom edge, like the Markets tabs and the
+  Capabilities index. Home Services rows use it. Removed the Osmo directional tile hover
+  (initDirectionalHover and its CSS); the tile divs and data-directional-hover* attributes
+  were removed in the Designer.
+
 - **v1.7.1** (2026-12-15): Capabilities index tweaks (Joseph). The card frame no longer
   moves on a swap: its contents rise in, all at once, like the hero load (expo.out 1.2 s;
   text in masked lines, icon and number inside their own box). Mark pieces with
