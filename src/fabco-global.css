@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.9.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.12.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -534,6 +534,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 @keyframes fabco-reveal-failsafe { to { visibility: visible; } }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.wf-design-mode) [data-reveal]:not([data-reveal-ready]) {
+    visibility: hidden;
+    animation: fabco-reveal-failsafe 0s linear 3s forwards;
+  }
+  /* v1.12.0: photos beside a lines heading (.lines-heading_wrapper > h2 + img) wait with it */
+  html:not(.wf-design-mode) :has(> [data-reveal="lines"]:not([data-reveal-ready])) > img,
+  html:not(.wf-design-mode) :has(> [data-reveal="lines"]:not([data-reveal-ready])) > [data-reveal-image] {
     visibility: hidden;
     animation: fabco-reveal-failsafe 0s linear 3s forwards;
   }

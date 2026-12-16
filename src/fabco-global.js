@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.11.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.12.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -48,6 +48,7 @@
     linesStagger: 0.08,      // gap between lines (first screen, and all paragraphs)
     headingStagger: 0.12,    // gap between lines of a heading that reveals on scroll (v1.6.1, Joseph)
     blockGap: 0.12,          // gap between paragraphs of one Rich Text block
+    imageLag: 0.1,           // v1.12.0: a heading's photo starts this long after its line starts
     charsStagger: 0.025,     // data-reveal="chars": gap between characters
     charsSpread: 0.5,        // ...but all characters start within this many seconds (long headings)
     cardDuration: 0.8,       // each card's fade up
@@ -716,6 +717,12 @@
   //     data-reveal-duration="1"    seconds per line / card
   //     data-reveal-ease="power2.out"  any GSAP ease name
   //   Defaults: REVEAL at the top of the script.
+  // Photos in a lines heading (v1.12.0, automatic): an absolutely positioned img (or
+  // picture) sitting beside a data-reveal="lines" heading in the same wrapper, e.g.
+  // .lines-heading_wrapper > h2 + img.lines-image, rises inside its own box with the
+  // line it sits on (same ease and duration), REVEAL.imageLag after that line starts.
+  // data-reveal-image on any element in the wrapper animates it too, positioned or not;
+  // data-reveal-image="none" leaves one alone.
   // Content in the first screen plays as the page appears (opts.delay); the rest
   // plays once as it scrolls in. Their ScrollTriggers are made in ready(), after
   // the page has been scrolled to the top and measured, so a page change can't
@@ -745,6 +752,31 @@
     return blocks.flatMap((b) => (b.matches("ul, ol") ? Array.from(b.children) : [b]));
   }
 
+  // Photos that belong to a lines heading (see above). Only when the heading's parent
+  // holds no other reveal, so a section's own photos are never picked up.
+  function headingImages(el) {
+    const wrap = el.parentElement;
+    if (!wrap || wrap.querySelectorAll("[data-reveal]").length !== 1) return [];
+    const marked = Array.from(wrap.querySelectorAll("[data-reveal-image]"));
+    const placed = Array.from(wrap.children).filter((c) =>
+      c !== el && c.matches("img, picture") && getComputedStyle(c).position === "absolute");
+    return marked.concat(placed.filter((c) => marked.indexOf(c) < 0))
+      .filter((c) => c.getAttribute("data-reveal-image") !== "none");
+  }
+
+  // Which line a photo sits on: the line whose vertical middle is nearest the photo's.
+  function nearestLine(img, lines) {
+    const r = img.getBoundingClientRect();
+    const mid = r.top + r.height / 2;
+    let best = 0, bestD = Infinity;
+    lines.forEach((ln, i) => {
+      const lr = ln.getBoundingClientRect();
+      const d = Math.abs(lr.top + lr.height / 2 - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
   // scrolled: it reveals on scroll (not in the first screen). Headings that do get the
   // slower REVEAL.headingStagger; the hero and paragraphs keep linesStagger.
   function revealLines(el, scrolled) {
@@ -754,19 +786,26 @@
     const ease = el.getAttribute("data-reveal-ease") || REVEAL.linesEase;
     const tweens = [];
     let played = false;
-    const splits = lineTargets(el).map((target, i) =>
+    const targets = lineTargets(el);
+    const images = targets.length === 1 ? headingImages(el) : [];
+    const splits = targets.map((target, i) =>
       SplitText.create(target, {
         type: "lines",
         mask: "lines",
         linesClass: "fabco-line",
         autoSplit: true,  // re-split when fonts load or the width changes
         onSplit(self) {
-          const tw = gsap.from(self.lines, {
-            yPercent: 115,
-            duration,
-            ease,
-            stagger,
-            paused: !played
+          // One timeline: the lines, then any photos on their line's beat. A photo moves
+          // down by its own height while its clip-path trims the same amount off its
+          // bottom, so it rises inside a fixed box, exactly like a line in its mask.
+          const tw = gsap.timeline({ paused: !played });
+          tw.from(self.lines, { yPercent: 115, duration, ease, stagger }, 0);
+          images.forEach((img) => {
+            const at = nearestLine(img, self.lines) * stagger + REVEAL.imageLag;
+            tw.fromTo(img,
+              { yPercent: 100, clipPath: "inset(0% 0% 100% 0%)" },
+              { yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration, ease },
+              at);
           });
           tweens[i] = tw;
           // Returned so SplitText reverts the old tween and carries its progress over

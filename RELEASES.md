@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.12.0** (2026-12-16): photos inside Display headings animate with the text (Joseph).
+  An absolutely positioned img beside a data-reveal="lines" heading in the same wrapper
+  (.lines-heading_wrapper > h2 + img.lines-image) rises inside its own box with the line it
+  sits on, same ease and duration as the text, REVEAL.imageLag (0.1 s) after that line
+  starts. Automatic, no new attributes; data-reveal-image opts any element in, ="none"
+  opts one out. Global CSS hides those photos until the heading is ready, like the text.
+
 - **v1.11.1** (2026-12-16): whole mark intro about 20% quicker (Joseph): drawTime 2.0 -> 1.6 s,
   fillTime 1.1 -> 0.9 s, sweepTime 1.3 -> 1.05 s. The sweep now ends ~2.9 s after the draw starts (was ~3.6 s).
 
