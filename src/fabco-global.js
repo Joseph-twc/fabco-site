@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.7.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.7.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -1217,14 +1217,22 @@
   // Keyboard: each row is a button (Tab reaches it, Enter/Space opens it); ↑ ↓ Home End
   // move between rows and open them as they go. aria-expanded/aria-controls tell screen
   // readers which card a row shows; closed cards are hidden from them.
+  // Card contents (v1.7.1, Joseph): the card frame never moves; what's inside it rises in
+  // when its row opens, everything at once, like the hero load: mark each piece with
+  //   data-cap-index-anim="lines"   text (heading, summary): lines rise inside masks
+  //   data-cap-index-anim="block"   anything else (icon, number): rises inside its own box
   // Start on another row: data-cap-index-start on that row's item (CMS: needs a field), or
-  // data-cap-index-open="2" on the root. Reduced motion: instant swaps, no height animation.
+  // data-cap-index-open="2" on the root. Reduced motion: instant swaps, no height animation,
+  // no rise.
   // TUNE: CAP_INDEX below (phone open/close) and --cap-index-* in Global CSS section 19.
   // -------------------------------------------------------------------
   const CAP_INDEX = {
     phoneQuery: "(max-width: 767px)",
     openDuration: 0.6,   // phone: a card opening / closing
-    openEase: "osmo"
+    openEase: "osmo",
+    riseDuration: 1.2,   // card contents rising in (the hero's line timing, REVEAL)
+    riseEase: "expo.out",
+    riseStagger: 0.08    // between lines of one text block (0 = every line at once)
   };
 
   function initCapIndex(container, cleanups) {
@@ -1250,6 +1258,51 @@
 
       // The number of rows, so the frame spans every row whatever the CMS holds
       list.style.setProperty("--cap-index-rows", rows.length);
+
+      // The card's pieces that rise in. Text is split into masked lines once (re-split when
+      // fonts load or the width changes); the latest lines are kept on the piece.
+      rows.forEach((row) => {
+        row.pieces = [...row.panel.querySelectorAll("[data-cap-index-anim]")].map((el) => {
+          const piece = { el, lines: null, split: null };
+          if (el.getAttribute("data-cap-index-anim") === "lines") {
+            piece.split = SplitText.create(el, {
+              type: "lines",
+              mask: "lines",
+              linesClass: "fabco-line",
+              autoSplit: true,
+              onSplit(self) { piece.lines = self.lines; }
+            });
+          }
+          return piece;
+        });
+      });
+
+      function rise(row) {
+        if (reducedMotion) return;
+        row.pieces.forEach((p) => {
+          if (p.lines && p.lines.length) {
+            gsap.killTweensOf(p.lines);
+            gsap.fromTo(p.lines, { yPercent: 115 }, {
+              yPercent: 0, duration: CAP_INDEX.riseDuration, ease: CAP_INDEX.riseEase, stagger: CAP_INDEX.riseStagger
+            });
+          } else if (!p.split) {
+            // its own box is the mask: it slides up while the clip opens from the top
+            gsap.killTweensOf(p.el);
+            gsap.fromTo(p.el, { yPercent: 100, clipPath: "inset(0% 0% 100% 0%)" }, {
+              yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: CAP_INDEX.riseDuration, ease: CAP_INDEX.riseEase,
+              clearProps: "transform,clipPath"
+            });
+          }
+        });
+      }
+
+      function settle(row) {
+        row.pieces.forEach((p) => {
+          if (p.lines) { gsap.killTweensOf(p.lines); gsap.set(p.lines, { clearProps: "transform" }); }
+          gsap.killTweensOf(p.el);
+          gsap.set(p.el, { clearProps: "transform,clipPath" });
+        });
+      }
 
       rows.forEach(({ tab, panel }, i) => {
         if (tab.tagName !== "BUTTON") {
@@ -1303,6 +1356,8 @@
         }
         current = i;
         rows.forEach((row, n) => setOpen(row, n === i, opts.animate !== false));
+        rows.forEach((row, n) => { if (n !== i) settle(row); });
+        if (i > -1 && opts.animate !== false) rise(rows[i]);
         root.setAttribute("data-cap-index-current", i);
       }
 
@@ -1363,7 +1418,8 @@
       built.forEach(({ root, rows, list }) => {
         list.style.removeProperty("--cap-index-rows");
         ["data-cap-index-ready", "data-cap-index-layout", "data-cap-index-current"].forEach((a) => root.removeAttribute(a));
-        rows.forEach(({ tab, panel }) => {
+        rows.forEach(({ tab, panel, pieces }) => {
+          pieces.forEach((p) => { if (p.split) p.split.revert(); gsap.killTweensOf(p.el); gsap.set(p.el, { clearProps: "transform,clipPath" }); });
           gsap.killTweensOf(panel);
           gsap.set(panel, { clearProps: "height,overflow" });
           ["aria-expanded", "data-state"].forEach((a) => { tab.removeAttribute(a); panel.removeAttribute(a); });

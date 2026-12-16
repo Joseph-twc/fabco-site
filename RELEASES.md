@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.7.1** (2026-12-15): Capabilities index tweaks (Joseph). The card frame no longer
+  moves on a swap: its contents rise in, all at once, like the hero load (expo.out 1.2 s;
+  text in masked lines, icon and number inside their own box). Mark pieces with
+  data-cap-index-anim="lines" | "block"; timing in CAP_INDEX. Rows keep their Designer
+  colour (no dimming). First row gets a top border.
+
 - **v1.7.0** (2026-12-15): Home Capabilities index replaces the slider (Joseph). New
   initCapIndex + Global CSS section 19. One CMS list: each item holds its index row
   ([data-cap-index-tab]) and its card ([data-cap-index-panel]). 768px and up: rows on the
