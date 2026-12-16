@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.14.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.15.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -38,6 +38,7 @@
    18. Page-load intro: blob bloom + nav drop
    19. Capabilities index (Home): index rows + one card frame, accordion on phone
    20. Page transition: CTA grid around the logo
+   21. Corner plus marks: drawn 1px and centred on the line they mark
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -1049,3 +1050,40 @@ h1[tabindex="-1"]:focus { outline: none; }
   will-change: transform;
 }
 [data-transition-grid] .corner-icon-cta { color: inherit; }
+
+/* ------------------------- 21. Corner plus marks (v1.15.0) -------------------------  */
+/* Every plus mark (.corner-icon on cards and the nav, .corner-icon-light, .corner-icon-cta on
+   the CTA / image moment grid and the page transition) is drawn here instead of by its SVG,
+   so its bars are exactly as thick as the lines it marks (--corner-line), and it sits
+   centred on that line. Before, the SVG bars were 1/11 of the icon (0.83px at 1024px wide,
+   changing with the screen) and the mark was centred half a line off the border, which
+   read as softly rounded corners (Joseph, 2026-12-16).
+   Why the nudge: Webflow centres the icon on its parent's edge (-0.4em on a 0.8em icon).
+   A parent's border sits OUTSIDE that edge, so .corner-icon moves half a line out onto it.
+   The CTA grid's .grid-line sits INSIDE the box edge, so .corner-icon-cta moves half a line in.
+   Webflow keeps the size, position combos (.is-top-left etc.) and color. */
+:root { --corner-line: 1px; }
+.corner-icon, .corner-icon-light { --corner-nudge: calc(var(--corner-line) / 2); }
+.corner-icon-cta { --corner-nudge: calc(var(--corner-line) / -2); }
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta) > svg { display: none; }
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta)::before,
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta)::after {
+  content: "";
+  position: absolute;
+  background-color: currentColor;
+  pointer-events: none;
+}
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta)::before {
+  left: 0; right: 0; top: 50%;
+  height: var(--corner-line);
+  margin-top: calc(var(--corner-line) / -2);
+}
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta)::after {
+  top: 0; bottom: 0; left: 50%;
+  width: var(--corner-line);
+  margin-left: calc(var(--corner-line) / -2);
+}
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-top-left { translate: calc(var(--corner-nudge) * -1) calc(var(--corner-nudge) * -1); }
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-top-right { translate: var(--corner-nudge) calc(var(--corner-nudge) * -1); }
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-bottom-left { translate: calc(var(--corner-nudge) * -1) var(--corner-nudge); }
+:is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-bottom-right { translate: var(--corner-nudge) var(--corner-nudge); }

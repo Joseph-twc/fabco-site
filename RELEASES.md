@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.15.0** (2026-12-16): corner plus marks line up with their borders (Joseph: the nav
+  corners looked rounded). The marks were centred half a line off the border, with bars
+  1/11 of the icon (0.83px at 1024px). Global CSS section 21 now draws every .corner-icon,
+  .corner-icon-light and .corner-icon-cta with 1px bars (--corner-line) and nudges it half a
+  line: out onto the parent border for .corner-icon(-light), in onto the .grid-line for
+  .corner-icon-cta. The SVG inside each icon is hidden; Webflow still sets size, position, color.
+
 - **v1.14.0** (2026-12-16): every [data-underline-link] line matches the hover line (Joseph).
   Accent instead of currentColor, --hover-line-height (2px) instead of Osmo's 0.1em, and the
   --hover-line-dur / --hover-line-ease motion (0.4 s) instead of 0.735 s. Global CSS section 6.
