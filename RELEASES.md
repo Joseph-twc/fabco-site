@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.10.0** (2026-12-16): hero mark wireframe draws all at once (Joseph). Every edge grows
+  from its start point to its end at the same time, instead of edges appearing one after
+  another (the last edges crawled in on the ease's tail). Slower: MARK.drawTime 1.6 → 2.2 s.
+  The steel fill now starts at MARK.fillAt (0.8) of the draw, about where it started before.
+
 - **v1.9.0** (2026-12-16): removed the old Capabilities slider (Joseph approved the index on
   staging). Deleted initSliders, SLIDER and the Draggable/InertiaPlugin registration from the
   script, and Global CSS section 16. Draggable and InertiaPlugin are no longer loaded in the

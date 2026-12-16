@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.9.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.10.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -1462,8 +1462,9 @@
     contrast: 1.0,
     heat: 0xf79520,    // colours here are fallbacks only: the Global CSS sets --hero-mark-steel/-shine/-lines/-heat/-core
     gold: 0xffb300,
-    drawTime: 1.6,     // s, wireframe draw-in
-    fillTime: 1.1,     // s, steel fill (starts 0.25 s after the draw)
+    drawTime: 2.2,     // s, wireframe draw-in: every edge grows at once, start to end (v1.10.0)
+    fillAt: 0.8,       // the steel fill starts at this share of drawTime (lines are ~99% drawn by then)
+    fillTime: 1.1,     // s, steel fill
     turn: 0.35,        // rad toward the cursor
     grain: 0.6,        // 0.75 is the saved alternative
     narrow: 800        // px: below this the mark is centred at 90% width
@@ -1673,7 +1674,23 @@
     const lineMat = new THREE.LineBasicMaterial({ color: cssHex("--hero-mark-lines", MARK.line), transparent: true, opacity: lineOpacity });
     const lines = new THREE.LineSegments(edgeGeo, lineMat);
     group.add(lines);
-    const edgeCount = edgeGeo.attributes.position.count;
+    // Draw-in (v1.10.0): every edge grows from its first point to its second at the
+    // same time, instead of edges appearing one after another. The full positions are
+    // kept; each frame moves every segment's end point along its edge.
+    const edgePos = edgeGeo.attributes.position;
+    const edgeFull = edgePos.array.slice();
+    let drawn = 1; // the buffer starts fully drawn
+    function growLines(p) {
+      if (p === drawn) return;
+      drawn = p;
+      const a = edgePos.array;
+      for (let i = 0; i < a.length; i += 6) {
+        a[i + 3] = edgeFull[i] + (edgeFull[i + 3] - edgeFull[i]) * p;
+        a[i + 4] = edgeFull[i + 1] + (edgeFull[i + 4] - edgeFull[i + 1]) * p;
+        a[i + 5] = edgeFull[i + 2] + (edgeFull[i + 5] - edgeFull[i + 2]) * p;
+      }
+      edgePos.needsUpdate = true;
+    }
 
     // Close point lights: highlights travel across the faces as it turns
     const hemi = new THREE.HemisphereLight(0x8a9098, 0x0a0a0a, 0.12);
@@ -1743,9 +1760,9 @@
       if (done) return;
       const t = (now - t0) / 1000;
       const draw = reduce ? 1 : ease(t / MARK.drawTime);
-      const fillStart = MARK.drawTime + 0.25;
+      const fillStart = MARK.drawTime * MARK.fillAt;
       const fill = reduce ? 1 : ease((t - fillStart) / MARK.fillTime);
-      lines.geometry.setDrawRange(0, Math.floor((edgeCount * draw) / 2) * 2);
+      growLines(draw);
       // v1.5.0 fix: a mesh at opacity 0 still writes depth, which hid the wireframe draw-in
       solid.visible = fill > 0;
       steel.opacity = fill;
