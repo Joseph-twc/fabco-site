@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.13.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.14.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -283,6 +283,9 @@ body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-t
 /* The orange quote cell stays orange in both states. */
 
 /* ------------------------- 6. Underline Link by Osmo -------------------------  */
+/* v1.14.0: same line as the hover line (section 14): accent, --hover-line-height (2px, not
+   Osmo's 0.1em, so it no longer scales with the font size) and the same curve and duration.
+   It grows from the left and leaves to the right. Joseph, 2026-12-16. */
 [data-underline-link] {
   text-decoration: none;
   position: relative;
@@ -293,9 +296,9 @@ body:has([data-barba="container"] > [data-nav-theme="dark"]:first-child) [data-t
   bottom: -0.0625em;
   left: 0;
   width: 100%;
-  height: 0.1em;
-  background-color: currentColor;
-  transition: transform 0.735s cubic-bezier(0.625, 0.05, 0, 1);
+  height: var(--hover-line-height, 2px);
+  background-color: var(--_color---accent, #f79520);
+  transition: transform var(--hover-line-dur, 0.4s) var(--hover-line-ease, cubic-bezier(0.75, 0, 0.25, 1));
   transform-origin: right;
   transform: scaleX(0) rotate(0.001deg);
 }

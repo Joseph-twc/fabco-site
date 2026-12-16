@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.14.0** (2026-12-16): every [data-underline-link] line matches the hover line (Joseph).
+  Accent instead of currentColor, --hover-line-height (2px) instead of Osmo's 0.1em, and the
+  --hover-line-dur / --hover-line-ease motion (0.4 s) instead of 0.735 s. Global CSS section 6.
+
 - **v1.13.0** (2026-12-16): page transition gets the Full CTA's grid (Joseph). The script
   builds .grid-frame + four .grid-line + four .corner-icon-cta plus marks inside
   [data-transition-label], around the logo, with the CTA's Webflow classes. Lines grow out
