@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.11.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.11.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -64,7 +64,7 @@
   // car window. (Replaces the v1.5.0 orange heat flash, Joseph 2026-12-16.)
   const INTRO = {
     sweepAt: 0.6,       // the sweep starts at this share of the steel fill
-    sweepTime: 1.3,     // seconds for the band to cross the whole mark
+    sweepTime: 1.05,     // seconds for the band to cross the whole mark
     sweepWidth: 0.07,   // band width, share of the mark's radius (a bright core with a soft glow around it)
     sweepStrength: 1.0, // brightness at the band's centre (0 = no sweep)
     sweepAngle: 62,     // degrees from horizontal the band leans (90 = upright)
@@ -1466,9 +1466,9 @@
     contrast: 1.0,
     heat: 0xf79520,    // colours here are fallbacks only: the Global CSS sets --hero-mark-steel/-shine/-lines/-heat/-core
     gold: 0xffb300,
-    drawTime: 2.0,     // s, wireframe draw-in: every edge grows at once, start to end (v1.10.0)
+    drawTime: 1.6,     // s, wireframe draw-in: every edge grows at once, start to end (v1.10.0)
     fillAt: 0.8,       // the steel fill starts at this share of drawTime (lines are ~99% drawn by then)
-    fillTime: 1.1,     // s, steel fill
+    fillTime: 0.9,     // s, steel fill
     turn: 0.35,        // rad toward the cursor
     grain: 0.6,        // 0.75 is the saved alternative
     narrow: 800        // px: below this the mark is centred at 90% width
