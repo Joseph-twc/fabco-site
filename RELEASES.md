@@ -3,6 +3,9 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.21.1** (2026-12-17): .is-clamp-2 also reserves two lines (min-height 2lh), so vertical
+  project cards are all the same height without being stretched to the row.
+
 - **v1.21.0** (2026-12-17): Two-line clamp for the project card supporting text (vertical
   Card -- Project). .is-clamp-2 in Global CSS section 22 (after stretched links); the
   Horizontal variant sets display: block, which turns the clamp off.

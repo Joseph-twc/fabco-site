@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.21.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.21.1)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1124,8 +1124,11 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* Line clamp (v1.21.0): .is-clamp-2 cuts text to two lines with an ellipsis (Card -- Project
    supporting text). Webflow's API drops line-clamp, so it lives here; the class itself only
-   sets overflow in Webflow. A variant that sets display: block (Horizontal) turns it off. */
+   sets overflow in Webflow. A variant that sets display: block (Horizontal) turns it off.
+   min-height 2lh reserves both lines even for one-line text, so every vertical card is the
+   same height without stretching (Horizontal resets min-height to 0). */
 .is-clamp-2 {
+  min-height: 2lh;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
