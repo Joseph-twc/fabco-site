@@ -1,6 +1,6 @@
 {
   "name": "fabco-site",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "private": true,
   "type": "module",
   "description": "FabCo Webflow site CSS and JS, built and served by Cloudflare Pages (main = production, staging = staging).",

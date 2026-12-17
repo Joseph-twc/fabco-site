@@ -1200,3 +1200,44 @@ html:not(.wf-design-mode) [data-hide-with-next]:has(+ .w-condition-invisible),
 html:not(.wf-design-mode) [data-hide-with-next]:has(+ .w-dyn-bind-empty) {
   display: none !important;
 }
+
+/* ===== 25. FAQ ACCORDION (v1.20.0) =====
+   Native <details>/<summary> (works without JS, keyboard and screen readers included).
+   Markup (Market template, FAQ Collection List): details.mkt-faq_item[data-faq] >
+   summary.mkt-faq_q (question + .mkt-faq_icon) + RichText .mkt-faq_a (answer).
+   Webflow styles the row, padding and type; this hides the browser marker and draws the
+   plus, whose vertical bar folds away into a minus when the row is open. */
+[data-faq] > summary {
+  list-style: none;
+}
+[data-faq] > summary::-webkit-details-marker {
+  display: none;
+}
+[data-faq] > summary:focus-visible {
+  outline: 2px solid var(--_color---accent, #f79520);
+  outline-offset: 4px;
+}
+.mkt-faq_icon::before,
+.mkt-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+  margin-top: -0.5px;
+  background-color: currentColor;
+  transition: transform 0.4s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.mkt-faq_icon::after {
+  transform: rotate(90deg);
+}
+[data-faq][open] .mkt-faq_icon::after {
+  transform: rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-faq_icon::before,
+  .mkt-faq_icon::after {
+    transition: none;
+  }
+}
