@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.21.2** (2026-12-17): The two-line clamp now also targets the vertical Card -- Project
+  supporting text directly (.card-project .card-info_wrapper > .text-body-s.text-color-secondary,
+  skipping Horizontal-variant instances), because the Webflow class didn't publish.
+
 - **v1.21.1** (2026-12-17): .is-clamp-2 also reserves two lines (min-height 2lh), so vertical
   project cards are all the same height without being stretched to the row.
 

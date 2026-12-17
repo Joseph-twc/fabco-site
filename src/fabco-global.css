@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.21.1)
+  FABCO — GLOBAL CSS  (fabco-site v1.21.2)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1126,8 +1126,11 @@ h1[tabindex="-1"]:focus { outline: none; }
    supporting text). Webflow's API drops line-clamp, so it lives here; the class itself only
    sets overflow in Webflow. A variant that sets display: block (Horizontal) turns it off.
    min-height 2lh reserves both lines even for one-line text, so every vertical card is the
-   same height without stretching (Horizontal resets min-height to 0). */
-.is-clamp-2 {
+   same height without stretching (Horizontal resets min-height to 0).
+   v1.21.2: the class didn't reach the published cards, so the vertical Card -- Project text is
+   also targeted directly; Horizontal instances carry w-variant-a0265e5e… and are skipped. */
+.is-clamp-2,
+.card-project .card-info_wrapper:not(:has([class*="w-variant-a0265e5e"])) > .text-body-s.text-color-secondary {
   min-height: 2lh;
   display: -webkit-box;
   -webkit-box-orient: vertical;
