@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.21.0** (2026-12-17): Two-line clamp for the project card supporting text (vertical
+  Card -- Project). .is-clamp-2 in Global CSS section 22 (after stretched links); the
+  Horizontal variant sets display: block, which turns the clamp off.
+
 - **v1.20.0** (2026-12-17): FAQ accordion for the Market template (Global CSS section 25).
   Native details/summary rows tagged data-faq: the browser marker is hidden, focus gets the
   accent outline, and the .mkt-faq_icon plus folds into a minus when a row opens. CSS only.
