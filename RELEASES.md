@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.17.0** (2026-12-17): stretched card links (Joseph: a link block around a whole card
+  gives search engines and screen readers every word in the card as the link text).
+  The link now sits on the title only, marked data-card-link; Global CSS section 22 stretches
+  its ::after over the card ([data-card-hover], [data-hover-line] or [data-card-link-root]),
+  removes link colour/underline and draws the keyboard ring on the card. Used by Card --
+  Project, Capabilities rows, the capability template's service rows and More cards.
+
 - **v1.16.0** (2026-12-16): header photos and buttons join the page-load sequence (Joseph).
   New data-reveal="image" on a photo's wrapper (or the img): it uncovers from the bottom up
   (clip-path) while the photo settles from 1.15 zoom, expo.out 1.4 s (REVEAL.imageDuration,

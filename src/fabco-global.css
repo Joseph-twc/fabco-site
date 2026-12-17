@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.15.1)
+  FABCO — GLOBAL CSS  (fabco-site v1.17.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -39,6 +39,7 @@
    19. Capabilities index (Home): index rows + one card frame, accordion on phone
    20. Page transition: CTA grid around the logo
    21. Corner plus marks: drawn 1px and centred on the line they mark
+   22. Stretched card links: the link sits on the title, its ::after covers the card
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -1090,3 +1091,31 @@ h1[tabindex="-1"]:focus { outline: none; }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-top-right { translate: var(--corner-nudge) calc(var(--corner-nudge) * -1); }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-bottom-left { translate: calc(var(--corner-nudge) * -1) var(--corner-nudge); }
 :is(.corner-icon, .corner-icon-light, .corner-icon-cta).is-bottom-right { translate: var(--corner-nudge) var(--corner-nudge); }
+
+
+/* ===== 22. STRETCHED CARD LINKS (v1.17.0) =====
+   Markup: the card or row (the "root": [data-card-hover], [data-hover-line] or
+   [data-card-link-root]) holds ONE link on its title text, marked data-card-link.
+   The link's ::after fills the root, so the whole card is clickable, but the link's
+   accessible name and anchor text is just the title (not every word in the card).
+   The root must be the link's nearest positioned ancestor: nothing between them may
+   have position relative/absolute. Hover and the hover line still work because the
+   pointer is over the link, which is inside the root.
+   Keyboard: the ring is drawn on the root, not on the title text. */
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):has([data-card-link]) { position: relative; }
+[data-card-link] {
+  position: static;
+  color: inherit;
+  text-decoration: none;
+}
+[data-card-link]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+[data-card-link]:focus { outline: none; }
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):has([data-card-link]:focus-visible) {
+  outline: 2px solid var(--_color---text-primary, #161616);
+  outline-offset: 4px;
+}
