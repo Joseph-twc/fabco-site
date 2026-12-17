@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.18.1** (2026-12-17): Project template styles (Global CSS, end of section 23). The
+  [data-proj-gallery] Collection List lays out as two columns with every third photo full
+  width at 16:9 (others 4:3, one column on phones). The Services fact card lists names inline
+  with a dot between them (.proj-fact_list). CSS only.
+
 - **v1.18.0** (2026-12-17): Projects listing filter. Market and service chips filter the
   CMS cards, with a "Load more" button (6 at a time, PROJECT_FILTER.pageSize or
   data-filter-page-size). Values match by text, so new Markets/Services need no code. The

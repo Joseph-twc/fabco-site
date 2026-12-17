@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.18.0)
+  FABCO — GLOBAL CSS  (fabco-site v1.18.1)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1155,3 +1155,31 @@ h1[tabindex="-1"]:focus { outline: none; }
 [data-filter-more][hidden],
 [data-filter-empty][hidden] { display: none !important; }
 html:not(.wf-design-mode) [data-filter-item-hidden] { display: none !important; }
+
+/* Project template (v1.18.1)
+   Gallery: [data-proj-gallery] Collection List bound to the Gallery multi-image field.
+   Two columns; every third photo (1st, 4th, 7th...) runs full width at 16:9, the others
+   sit side by side at 4:3. Services fact card: names run inline, separated by a dot. */
+[data-proj-gallery] .w-dyn-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--_space---gap, 1.5em);
+}
+[data-proj-gallery] .w-dyn-item { min-width: 0; overflow: hidden; }
+[data-proj-gallery] .w-dyn-item:nth-child(3n + 1) { grid-column: 1 / -1; }
+[data-proj-gallery] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+[data-proj-gallery] .w-dyn-item:nth-child(3n + 1) img { aspect-ratio: 16 / 9; }
+@media screen and (max-width: 767px) {
+  [data-proj-gallery] .w-dyn-items { grid-template-columns: minmax(0, 1fr); }
+}
+.proj-fact_list { display: flex; flex-wrap: wrap; column-gap: 0.35em; }
+.proj-fact_list .w-dyn-item + .w-dyn-item::before {
+  content: "·";
+  margin-right: 0.35em;
+}
