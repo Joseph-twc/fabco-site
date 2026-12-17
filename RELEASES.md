@@ -3,6 +3,9 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.18.2** (2026-12-17): Services fact card fix: the second service name wrapped onto
+  its own line under the dot (the name is a block). Each item is now a row, dot then name.
+
 - **v1.18.1** (2026-12-17): Project template styles (Global CSS, end of section 23). The
   [data-proj-gallery] Collection List lays out as two columns with every third photo full
   width at 16:9 (others 4:3, one column on phones). The Services fact card lists names inline

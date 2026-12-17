@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.18.1)
+  FABCO — GLOBAL CSS  (fabco-site v1.18.2)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1179,7 +1179,6 @@ html:not(.wf-design-mode) [data-filter-item-hidden] { display: none !important; 
   [data-proj-gallery] .w-dyn-items { grid-template-columns: minmax(0, 1fr); }
 }
 .proj-fact_list { display: flex; flex-wrap: wrap; column-gap: 0.35em; }
-.proj-fact_list .w-dyn-item + .w-dyn-item::before {
-  content: "·";
-  margin-right: 0.35em;
-}
+/* item is a row so the dot sits beside the name (the name is a block div) */
+.proj-fact_list .w-dyn-item { display: flex; align-items: baseline; column-gap: 0.35em; }
+.proj-fact_list .w-dyn-item + .w-dyn-item::before { content: "·"; }
