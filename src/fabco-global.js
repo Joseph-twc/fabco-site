@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.17.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.18.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -1998,6 +1998,140 @@ void main() {`)
   // first load). The hero mark starts its draw-in as the transition panel clears.
   // Returns { ready, kill }. ready() runs once the page is at the top and measured
   // (end of once() on first load, afterEnter on a page change).
+  // -------------------------------------------------------------------
+  // PROJECT FILTER (v1.18.0): market + service chips and load more on /projects.
+  // Markup: see Global CSS section 23. Values are matched by text (the chip's text
+  // against the card's [data-filter-field] text), so new Markets or Services in the
+  // CMS work without code. The choice is kept in the URL (?market=…&service=…) so a
+  // filtered list can be shared and Back returns to it. Runs under reduced motion
+  // too (it is content); only the fade-in is skipped there.
+  // -------------------------------------------------------------------
+
+  const PROJECT_FILTER = {
+    pageSize: 6,          // cards shown at first and added per "Load more" (data-filter-page-size overrides)
+    fadeY: 1.5,           // em, cards rise this far as they appear
+    fadeStagger: 0.06
+  };
+
+  function initProjectFilter(container, cleanups) {
+    const roots = container.querySelectorAll("[data-proj-filter]");
+    if (!roots.length) return;
+    const ac = new AbortController();
+    const norm = (t) => (t || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const slug = (t) => norm(t).replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    roots.forEach((root) => {
+      const items = [...root.querySelectorAll("[data-filter-item]")];
+      if (!items.length) return;
+      const pageSize = parseInt(root.getAttribute("data-filter-page-size"), 10) || PROJECT_FILTER.pageSize;
+      const countEl = root.querySelector("[data-filter-count]");
+      const emptyEl = root.querySelector("[data-filter-empty]");
+      const moreBtn = root.querySelector("[data-filter-more]");
+
+      // What each card carries, read once
+      const data = items.map((el) => ({
+        el,
+        box: el.closest(".w-dyn-item") || el,
+        market: [...el.querySelectorAll('[data-filter-field="market"]')].map((f) => norm(f.textContent)),
+        service: [...el.querySelectorAll('[data-filter-field="service"]')].map((f) => norm(f.textContent))
+      }));
+
+      // Groups and their chips; a chip's value is data-filter-value or its own text
+      const groups = [...root.querySelectorAll("[data-filter-group]")].map((g) => {
+        const key = g.getAttribute("data-filter-group");
+        const chips = [...g.querySelectorAll("button, [data-filter-value]")].filter((c, i, all) => all.indexOf(c) === i);
+        chips.forEach((c) => {
+          const v = c.getAttribute("data-filter-value");
+          c.__value = v ? norm(v) : norm(c.textContent);
+          if (c.tagName !== "BUTTON") { c.setAttribute("role", "button"); c.tabIndex = 0; }
+        });
+        return { key, chips };
+      });
+
+      const state = {};
+      groups.forEach((g) => { state[g.key] = "all"; });
+      let shown = pageSize;
+
+      // Start from the URL if it names a chip that exists
+      const params = new URLSearchParams(location.search);
+      groups.forEach((g) => {
+        const want = params.get(g.key);
+        if (!want) return;
+        const hit = g.chips.find((c) => slug(c.__value) === want);
+        if (hit) state[g.key] = hit.__value;
+      });
+
+      const matches = (d) => groups.every((g) => {
+        const v = state[g.key];
+        return v === "all" || (d[g.key] || []).includes(v);
+      });
+
+      function writeUrl() {
+        const url = new URL(location.href);
+        groups.forEach((g) => {
+          if (state[g.key] === "all") url.searchParams.delete(g.key);
+          else url.searchParams.set(g.key, slug(state[g.key]));
+        });
+        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      }
+
+      function render(animateFrom) {
+        groups.forEach((g) => g.chips.forEach((c) => c.setAttribute("aria-pressed", String(c.__value === state[g.key]))));
+        const hits = data.filter(matches);
+        const appearing = [];
+        data.forEach((d) => {
+          const i = hits.indexOf(d);
+          const visible = i !== -1 && i < shown;
+          const wasHidden = d.box.hasAttribute("data-filter-item-hidden");
+          if (visible) {
+            d.box.removeAttribute("data-filter-item-hidden");
+            if (wasHidden || (animateFrom !== undefined && i >= animateFrom)) appearing.push(d.box);
+          } else {
+            d.box.setAttribute("data-filter-item-hidden", "");
+          }
+        });
+        if (countEl) countEl.textContent = "Showing " + hits.length + (hits.length === 1 ? " project" : " projects");
+        if (emptyEl) emptyEl.hidden = hits.length > 0;
+        if (moreBtn) moreBtn.hidden = hits.length <= shown;
+        if (animateFrom !== undefined && appearing.length && !reducedMotion) {
+          gsap.fromTo(appearing,
+            { autoAlpha: 0, y: PROJECT_FILTER.fadeY + "em" },
+            { autoAlpha: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: PROJECT_FILTER.fadeStagger, overwrite: true, clearProps: "transform,opacity,visibility" });
+        }
+      }
+
+      function choose(chip) {
+        const g = groups.find((x) => x.chips.includes(chip));
+        if (!g || state[g.key] === chip.__value) return;
+        state[g.key] = chip.__value;
+        shown = pageSize;
+        writeUrl();
+        render(0);
+      }
+
+      root.addEventListener("click", (e) => {
+        const more = e.target.closest("[data-filter-more]");
+        if (more && root.contains(more)) {
+          const from = shown;
+          shown += pageSize;
+          render(from);
+          return;
+        }
+        const chip = e.target.closest("button, [data-filter-value]");
+        if (chip && chip.__value !== undefined) choose(chip);
+      }, { signal: ac.signal });
+      root.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const chip = e.target.closest('[role="button"]');
+        if (chip && chip.__value !== undefined) { e.preventDefault(); choose(chip); }
+      }, { signal: ac.signal });
+
+      render();
+    });
+
+    cleanups.push(() => ac.abort());
+  }
+
   function initPage(container, opts) {
     opts = opts || {};
     const cleanups = [];
@@ -2014,6 +2148,8 @@ void main() {`)
       safe("gradients", () => initGradients(container, cleanups));
       // Runs under reduced motion too: it shows the bars complete, with no playhead
       safe("schedule", () => initSchedule(container, cleanups));
+      // Content, not decoration: the Projects filter runs under reduced motion too
+      safe("project filter", () => initProjectFilter(container, cleanups));
       if (reducedMotion) {
         // Nothing is hidden under reduced motion (CSS), but mark them set up anyway
         container.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-reveal-ready", ""));

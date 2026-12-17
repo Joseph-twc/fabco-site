@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.17.1)
+  FABCO — GLOBAL CSS  (fabco-site v1.18.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -40,6 +40,7 @@
    20. Page transition: CTA grid around the logo
    21. Corner plus marks: drawn 1px and centred on the line they mark
    22. Stretched card links: the link sits on the title, its ::after covers the card
+   23. Project filter: market/service chips, load more (Projects listing)
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -1119,3 +1120,38 @@ h1[tabindex="-1"]:focus { outline: none; }
   outline: 2px solid var(--_color---text-primary, #161616);
   outline-offset: 4px;
 }
+
+/* ===== 23. PROJECT FILTER (v1.18.0) =====
+   Projects listing: chips filter the CMS list by market and service, with a load-more
+   button. Script: initProjectFilter. Markup (all attributes, classes are Webflow's):
+   [data-proj-filter] section
+     [data-filter-group="market" | "service"] holds the chip buttons (the "All" chip has
+       data-filter-value="all"; CMS chips use their text)
+     [data-filter-count]  result text, [data-filter-empty]  no-match message
+     [data-filter-item]   each card; [data-filter-field="market" | "service"] inside it
+       holds the item's values as text (services: a hidden nested Collection List)
+     [data-filter-more]   load more button
+   Chips: thin border at rest, ink border on hover, solid ink when pressed. */
+.proj-chip {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+@media (hover: hover) {
+  .proj-chip:hover { border-color: var(--_color---text-primary, #161616); }
+}
+.proj-chip[aria-pressed="true"] {
+  background-color: var(--_color---text-primary, #161616);
+  border-color: var(--_color---text-primary, #161616);
+  color: var(--_color---bg-primary, #f8f7f5);
+}
+.proj-chip:focus { outline: none; }
+.proj-chip:focus-visible {
+  outline: 2px solid var(--_color---text-primary, #161616);
+  outline-offset: 2px;
+}
+/* The chip Collection Lists flow inline with the "All" chip */
+.proj-filter_chips .w-dyn-list,
+.proj-filter_chips .w-dyn-items { display: contents; }
+/* hidden must win over the classes' display */
+[data-filter-more][hidden],
+[data-filter-empty][hidden] { display: none !important; }
+html:not(.wf-design-mode) [data-filter-item-hidden] { display: none !important; }

@@ -3,6 +3,13 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.18.0** (2026-12-17): Projects listing filter. Market and service chips filter the
+  CMS cards, with a "Load more" button (6 at a time, PROJECT_FILTER.pageSize or
+  data-filter-page-size). Values match by text, so new Markets/Services need no code. The
+  choice is kept in the URL (?market=multi-family&service=erection). Runs under reduced
+  motion (no fade there). Global CSS section 23: chip states (pressed = solid ink), chip
+  Collection Lists flow inline (display: contents), hidden wins on load more/empty.
+
 - **v1.17.1** (2026-12-17): reveals near the fold (Joseph: About header cards at 1440/1920
   waited for a scroll, then fired late). A reveal whose top shows at all on load now joins
   the load sequence (was: top within 88% of the screen). Scroll reveals start at top 92%
