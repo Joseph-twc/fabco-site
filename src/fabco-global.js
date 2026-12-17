@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.17.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.17.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -59,7 +59,7 @@
     imageDuration: 1.4,      // v1.16.0 data-reveal="image": the photo uncovering from the bottom
     imageEase: "expo.out",
     imageScale: 1.15,        // ...while the photo settles from this zoom to 1
-    start: "top 88%"         // starts when the element's top is 88% down the screen
+    start: "top 92%"         // v1.17.1: starts when the element's top is 92% down the screen (was 88%)
   };
 
   // ===== INTRO SETTINGS (v1.11.0): the Home steel mark's light sweep. Edit here. =====
@@ -745,10 +745,12 @@
 
   // In the first screen of the page, measured from the container's top, so it is
   // right during a page change too (the incoming page is pinned at the top then).
+  // v1.17.1: anything whose top shows at all joins the load sequence (was 88% of the
+  // screen, so cards peeking in at the bottom of a laptop screen waited for a scroll).
   function inFirstScreen(el, container) {
     const r = el.getBoundingClientRect();
     const top = r.top - container.getBoundingClientRect().top;
-    return r.height + r.width > 0 && top < window.innerHeight * 0.88;
+    return r.height + r.width > 0 && top < window.innerHeight - 8;
   }
 
   // Rich Text (or any wrapper of text blocks): split its blocks one by one
@@ -2284,6 +2286,33 @@ void main() {`)
     if (!isPageChange(data)) return;
     killPage(leavingPage);
     leavingPage = null;
+  });
+
+  // v1.17.1: re-measure scroll triggers when the page's height changes after they were
+  // armed: a web font (Adobe Fonts) that finishes after the 1 s wait, or images loading,
+  // pushed content down and left reveals firing late (About header cards, Joseph).
+  // Skipped while a page change runs; afterEnter refreshes then anyway.
+  let pageChanging = false;
+  barba.hooks.before(() => { pageChanging = true; });
+  barba.hooks.after(() => { pageChanging = false; });
+  let refreshTimer = 0, lastHeight = 0;
+  function refreshSoon() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      if (pageChanging) return;
+      if (lenis) lenis.resize();
+      ScrollTrigger.refresh();
+    }, 150);
+  }
+  safe("refresh on height change", () => {
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (Math.abs(h - lastHeight) > 2) { lastHeight = h; refreshSoon(); }
+      }).observe(document.body);
+    }
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refreshSoon);
+    window.addEventListener("load", refreshSoon);
   });
 
   barba.hooks.afterEnter((data) => {

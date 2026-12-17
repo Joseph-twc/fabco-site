@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.17.1** (2026-12-17): reveals near the fold (Joseph: About header cards at 1440/1920
+  waited for a scroll, then fired late). A reveal whose top shows at all on load now joins
+  the load sequence (was: top within 88% of the screen). Scroll reveals start at top 92%
+  (REVEAL.start, was 88%). ScrollTrigger now re-measures when the page height changes after
+  load (late Adobe Fonts, images), which left triggers set too low.
+
 - **v1.17.0** (2026-12-17): stretched card links (Joseph: a link block around a whole card
   gives search engines and screen readers every word in the card as the link text).
   The link now sits on the title only, marked data-card-link; Global CSS section 22 stretches
