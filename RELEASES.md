@@ -3,6 +3,14 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.19.0** (2026-12-17): Hide when empty (Global CSS section 24). Webflow conditional
+  visibility is AND-only, so a section that should show when any of its parts has content
+  (Project template: overview, "On this job", photo, gallery) can't be hidden there. Tag the
+  wrapper data-hide-empty and its parts data-hide-member; it hides when every part is
+  conditionally hidden, bound to an empty field, or an empty Collection List. Empty member
+  lists also lose their "No items found." box. data-hide-with-next hides a separator when the
+  next element is empty. CSS only (:has).
+
 - **v1.18.2** (2026-12-17): Services fact card fix: the second service name wrapped onto
   its own line under the dot (the name is a block). Each item is now a row, dot then name.
 

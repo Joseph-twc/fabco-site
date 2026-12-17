@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.18.2)
+  FABCO — GLOBAL CSS  (fabco-site v1.19.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -41,6 +41,7 @@
    21. Corner plus marks: drawn 1px and centred on the line they mark
    22. Stretched card links: the link sits on the title, its ::after covers the card
    23. Project filter: market/service chips, load more (Projects listing)
+   24. Hide when empty: a section hides when every tagged part of it is empty (CMS templates)
 */
 /* ------------------------- 1. Scaling: lives in Webflow -------------------------  */
 /* The Osmo scaling is the Scale variable collection (variable "font", modes Base / Tablet /
@@ -1182,3 +1183,20 @@ html:not(.wf-design-mode) [data-filter-item-hidden] { display: none !important; 
 /* item is a row so the dot sits beside the name (the name is a block div) */
 .proj-fact_list .w-dyn-item { display: flex; align-items: baseline; column-gap: 0.35em; }
 .proj-fact_list .w-dyn-item + .w-dyn-item::before { content: "·"; }
+
+/* ===== 24. HIDE WHEN EMPTY (v1.19.0) =====
+   Webflow's conditional visibility only does AND ("A is set" and "B is set"), so a section
+   that should show when ANY of its parts has content can't be hidden there. Tag it instead:
+     [data-hide-empty]   the wrapper to hide (a section, a fact-card row...)
+     [data-hide-member]  each part that counts as content inside it
+   A member counts as empty when Webflow hid it (.w-condition-invisible), its bound field is
+   empty (.w-dyn-bind-empty), or it is a Collection List with no items. The wrapper hides when
+   no member has content. Empty Collection Lists tagged as members also hide their "No items
+   found." box. [data-hide-with-next] hides a separator (like the "/" after "(Projects)") when
+   the element right after it is empty. Pure CSS, so nothing flashes; off in the Designer. */
+html:not(.wf-design-mode) [data-hide-empty]:not(:has([data-hide-member]:not(.w-condition-invisible):not(.w-dyn-bind-empty):not(.w-dyn-list))):not(:has([data-hide-member].w-dyn-list .w-dyn-item)),
+html:not(.wf-design-mode) [data-hide-member].w-dyn-list:not(:has(.w-dyn-item)),
+html:not(.wf-design-mode) [data-hide-with-next]:has(+ .w-condition-invisible),
+html:not(.wf-design-mode) [data-hide-with-next]:has(+ .w-dyn-bind-empty) {
+  display: none !important;
+}
