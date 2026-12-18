@@ -3,6 +3,15 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.25.0** (2026-12-18): Header glow tuned to Joseph's notes. Brand orange only (no burnt or
+  gold; the flow shows as thicker and thinner orange), lifted toward white (GLOW.light 0.2,
+  strength 0.85). Now an oval: width 0.67 of the header (was 0.55), height 0.65 of its width,
+  0.42 of the height showing (reaches a touch further down). The blob comparison variant
+  (data-glow="blob") is removed. New staging-only tuning panel: ?glow=tune adds sliders (width,
+  height, how much shows, position, opacity, lighter, fill, swirl size/bend, speed, grain) and a
+  "Copy values" button that copies the data-glow-* attributes that differ from GLOW. Remove the
+  ?glow switch and panel before launch.
+
 - **v1.24.0** (2026-12-18): Header glow now uses the footer gradient's look (Joseph: v1.23.0 read
   as a normal page blob). Same domain-warped flow, burnt/orange/gold tones derived from the accent
   (GRADIENT.warmth) and shader grain as the footer, shaped into a round-ish blob on the paper with
