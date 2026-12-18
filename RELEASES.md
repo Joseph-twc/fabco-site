@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.22.0** (2026-12-17): Stagger reveal fix. data-reveal="stagger" used the first
+  Collection List found anywhere inside, so on the Market template header the Key services
+  names (a list inside one fact card) animated instead of the 4 cards. A list now counts only
+  when it is the element itself or its direct child; otherwise the children stagger.
+
 - **v1.21.2** (2026-12-17): The two-line clamp now also targets the vertical Card -- Project
   supporting text directly (.card-project .card-info_wrapper > .text-body-s.text-color-secondary,
   skipping Horizontal-variant instances), because the Webflow class didn't publish.
@@ -13,11 +18,6 @@ v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 - **v1.21.0** (2026-12-17): Two-line clamp for the project card supporting text (vertical
   Card -- Project). .is-clamp-2 in Global CSS section 22 (after stretched links); the
   Horizontal variant sets display: block, which turns the clamp off.
-
-- **v1.22.0** (2026-12-17): Stagger reveal fix. data-reveal="stagger" used the first
-  Collection List found anywhere inside, so on the Market template header the Key services
-  names (a list inside one fact card) animated instead of the 4 cards. A list now counts only
-  when it is the element itself or its direct child; otherwise the children stagger.
 
 - **v1.20.0** (2026-12-17): FAQ accordion for the Market template (Global CSS section 25).
   Native details/summary rows tagged data-faq: the browser marker is hidden, focus gets the
