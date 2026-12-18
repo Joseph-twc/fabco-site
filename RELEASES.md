@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.27.1** (2026-12-18): Hero mark glow bounce. The heat light alone read too subtle, so the
+  steel shader adds accent light on faces that look down toward the glow and on their edges,
+  scaled by the glow's thickness under the mark and leaning toward its hotter side
+  (MARK.glowBounce 0.55). Only with a hero glow; otherwise 0.
+
 - **v1.27.0** (2026-12-18): Home hero glow preview + mark reflection (Joseph's wish list).
   GLOW.y: 0-100 centres the oval that % down the element (default -1 = hang from the top edge);
   the canvas may run past the element's bottom, like the CSS hero blob did. A hero with data-glow

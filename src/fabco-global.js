@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.27.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.27.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -2004,7 +2004,8 @@
     // orange on the bevels swells and moves with the flow. 0 = off.
     glowReflect: 1.8,  // how strongly the heat light follows the glow
     glowDrift: 0.6,    // how far it slides toward the glow's hotter side
-    glowNeutral: 0.45  // glow thickness that gives the usual heat (0.9); thicker = brighter
+    glowNeutral: 0.45, // glow thickness that gives the usual heat (0.9); thicker = brighter
+    glowBounce: 0.55   // orange bounce on the faces that look down at the glow, and their edges
   };
   const MARK_POLYS = [
     [[139, 0], [139, 29.46], [69.29, 69.69], [69.29, 120.18], [41.67, 104.23], [41.67, 85.63], [25.56, 94.93], [0, 80.17]],
@@ -2215,7 +2216,11 @@
       uSweepDir: { value: new THREE.Vector2(1, 0) },
       uSweepWidth: { value: INTRO.sweepWidth },
       uSweepStrength: { value: INTRO.sweepStrength },
-      uSweepEcho: { value: INTRO.sweepEcho }
+      uSweepEcho: { value: INTRO.sweepEcho },
+      // Glow bounce (v1.27.1): light from the glow below reflected by downward faces
+      uGlow: { value: 0 },
+      uGlowDir: { value: new THREE.Vector3(0, -1, 0.2).normalize() },
+      uGlowCol: { value: new THREE.Color(heat).convertSRGBToLinear() }
     };
     {
       const a = THREE.MathUtils.degToRad(90 - INTRO.sweepAngle); // the band's normal, left to right
@@ -2224,8 +2229,9 @@
     steel.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, sweepU);
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `uniform float uSweep, uSweepRadius, uSweepWidth, uSweepStrength, uSweepEcho;
+        .replace("void main() {", `uniform float uSweep, uSweepRadius, uSweepWidth, uSweepStrength, uSweepEcho, uGlow;
 uniform vec2 uSweepCenter, uSweepDir;
+uniform vec3 uGlowDir, uGlowCol;
 void main() {`)
         .replace("#include <envmap_fragment>", `#include <envmap_fragment>
   {
@@ -2236,6 +2242,11 @@ void main() {`)
     float band = exp(-d1 * d1) + 0.22 * exp(-d1 * d1 / 16.0) + uSweepEcho * exp(-d2 * d2);
     float facing = 0.55 + 0.45 * max(dot(normal, normalize(vec3(-0.35, 0.5, 1.0))), 0.0);
     outgoingLight += vec3(0.93, 0.96, 1.0) * band * facing * uSweepStrength;
+  }
+  if (uGlow > 0.0) {
+    float down = max(dot(normal, uGlowDir), 0.0);
+    float edge = pow(1.0 - max(normal.z, 0.0), 3.0);
+    outgoingLight += uGlowCol * uGlow * (0.5 * pow(down, 1.5) + 0.6 * edge * (0.35 + 0.65 * down));
   }`);
     };
     const solid = new THREE.Mesh(solidGeo, steel);
@@ -2341,6 +2352,10 @@ void main() {`)
       heatLight.intensity = 0.9 * Math.max(0.35, k);
       coreLight.intensity = 0.2 * Math.max(0.5, 1 + pres * 0.8 * (gC - MARK.glowNeutral));
       heatLight.position.x = heatX + pres * gD * MARK.glowDrift * 520;
+      // The bounce lives in view space: rotate "down at the glow" by nothing (the camera
+      // looks straight on), lean it toward the hotter side
+      sweepU.uGlow.value = pres * MARK.glowBounce * Math.min(1, gC * 1.4);
+      sweepU.uGlowDir.value.set(gD * 1.5, -1, 0.25).normalize();
     }
 
     // Pointer: a fine pointer turns the mark; touch gets the idle sway only
