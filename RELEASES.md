@@ -3,10 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
-- **v1.27.1** (2026-12-18): Hero mark glow bounce. The heat light alone read too subtle, so the
-  steel shader adds accent light on faces that look down toward the glow and on their edges,
-  scaled by the glow's thickness under the mark and leaning toward its hotter side
-  (MARK.glowBounce 0.55). Only with a hero glow; otherwise 0.
+- **v1.27.1** (2026-12-18): Hero mark reflection tuning. An extra shader "bounce" on faces
+  toward the glow was tried and removed (it painted the end faces flat brown: the steel is near
+  black, so any added light reads strongly). The heat light alone carries it: MARK.glowReflect 1.2
+  (heat light up to 2x), glowDrift 0.6. ?glow=hero,tune adds two mark sliders (follow, slide) and a
+  console handle window.__fabcoHeroDebug (staging only; remove with the switches before launch).
+  Fix: glowReflect 0 no longer freezes the lights at their last values.
 
 - **v1.27.0** (2026-12-18): Home hero glow preview + mark reflection (Joseph's wish list).
   GLOW.y: 0-100 centres the oval that % down the element (default -1 = hang from the top edge);

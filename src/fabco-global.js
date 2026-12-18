@@ -1091,7 +1091,6 @@
   ];
   const GLOW_TUNE_MARK = [
     ["glowReflect", "Mark: heat light follows the glow", 0, 3, 0.05],
-    ["glowBounce", "Mark: glow on the undersides", 0, 2, 0.05],
     ["glowDrift", "Mark: light slides to the hot side", 0, 2, 0.05]
   ];
 
@@ -2012,10 +2011,9 @@
     // Glow reflection (v1.27.0): with a data-glow on the hero, the heat light under the mark
     // follows how thick the glow is beneath it, and drifts toward its hotter side, so the
     // orange on the bevels swells and moves with the flow. 0 = off.
-    glowReflect: 0.8,  // how strongly the heat light follows the glow
+    glowReflect: 1.2,  // how strongly the heat light follows the glow
     glowDrift: 0.6,    // how far it slides toward the glow's hotter side
-    glowNeutral: 0.45, // glow thickness that gives the usual heat (0.9); thicker = brighter
-    glowBounce: 0.6    // orange bounce on the faces (and bevels) that look down at the glow
+    glowNeutral: 0.45  // glow thickness that gives the usual heat (0.9); thicker = brighter
   };
   const MARK_POLYS = [
     [[139, 0], [139, 29.46], [69.29, 69.69], [69.29, 120.18], [41.67, 104.23], [41.67, 85.63], [25.56, 94.93], [0, 80.17]],
@@ -2226,11 +2224,7 @@
       uSweepDir: { value: new THREE.Vector2(1, 0) },
       uSweepWidth: { value: INTRO.sweepWidth },
       uSweepStrength: { value: INTRO.sweepStrength },
-      uSweepEcho: { value: INTRO.sweepEcho },
-      // Glow bounce (v1.27.1): light from the glow below reflected by downward faces
-      uGlow: { value: 0 },
-      uGlowDir: { value: new THREE.Vector3(0, -1, 0.2).normalize() },
-      uGlowCol: { value: new THREE.Color(heat).convertSRGBToLinear() }
+      uSweepEcho: { value: INTRO.sweepEcho }
     };
     {
       const a = THREE.MathUtils.degToRad(90 - INTRO.sweepAngle); // the band's normal, left to right
@@ -2239,9 +2233,8 @@
     steel.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, sweepU);
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `uniform float uSweep, uSweepRadius, uSweepWidth, uSweepStrength, uSweepEcho, uGlow;
+        .replace("void main() {", `uniform float uSweep, uSweepRadius, uSweepWidth, uSweepStrength, uSweepEcho;
 uniform vec2 uSweepCenter, uSweepDir;
-uniform vec3 uGlowDir, uGlowCol;
 void main() {`)
         .replace("#include <envmap_fragment>", `#include <envmap_fragment>
   {
@@ -2252,12 +2245,6 @@ void main() {`)
     float band = exp(-d1 * d1) + 0.22 * exp(-d1 * d1 / 16.0) + uSweepEcho * exp(-d2 * d2);
     float facing = 0.55 + 0.45 * max(dot(normal, normalize(vec3(-0.35, 0.5, 1.0))), 0.0);
     outgoingLight += vec3(0.93, 0.96, 1.0) * band * facing * uSweepStrength;
-  }
-  if (uGlow > 0.0) {
-    float down = max(dot(normal, uGlowDir), 0.0);
-    // only faces that look almost straight at the glow (the undersides and their bevels):
-    // the steel is near black, so even a little added light reads strongly
-    outgoingLight += uGlowCol * uGlow * 0.8 * pow(down, 6.0);
   }`);
     };
     const solid = new THREE.Mesh(solidGeo, steel);
@@ -2348,14 +2335,14 @@ void main() {`)
 
     // Staging tuning (?glow=...tune): a handle for checking the lights from the console
     try {
-      if ((sessionStorage.getItem("fabcoGlow") || "").includes("tune")) window.__fabcoHeroDebug = { heatLight, coreLight, sweepU, MARK, scene, steel };
+      if ((sessionStorage.getItem("fabcoGlow") || "").includes("tune")) window.__fabcoHeroDebug = { heatLight, coreLight, MARK };
     } catch (e) {}
     // Glow reflection state (see MARK.glowReflect)
     let heatX = 0, glowLinked = null, gC = MARK.glowNeutral, gD = 0;
     const glowPts = [{ x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }];
     function followGlow() {
       const g = hero.__fabcoGlow;
-      if (!g || !MARK.glowReflect) return;
+      if (!g) return;
       if (glowLinked !== g) {
         g.probe(glowPts);
         glowLinked = g;
@@ -2364,13 +2351,9 @@ void main() {`)
       gC += (glowPts[0].v - gC) * 0.06;
       gD += (glowPts[2].v - glowPts[1].v - gD) * 0.04;
       const k = 1 + pres * MARK.glowReflect * (gC - MARK.glowNeutral);
-      heatLight.intensity = 0.9 * Math.min(1.6, Math.max(0.35, k));
+      heatLight.intensity = 0.9 * Math.min(2, Math.max(0.35, k));
       coreLight.intensity = 0.2 * Math.max(0.5, 1 + pres * 0.8 * (gC - MARK.glowNeutral));
       heatLight.position.x = heatX + pres * gD * MARK.glowDrift * 520;
-      // The bounce lives in view space: rotate "down at the glow" by nothing (the camera
-      // looks straight on), lean it toward the hotter side
-      sweepU.uGlow.value = pres * MARK.glowBounce * Math.min(1, gC * 1.4);
-      sweepU.uGlowDir.value.set(gD * 0.8, -1, 0.3).normalize();
     }
 
     // Pointer: a fine pointer turns the mark; touch gets the idle sway only
