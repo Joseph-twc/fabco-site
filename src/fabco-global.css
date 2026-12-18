@@ -643,8 +643,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 /* ------------------------- 13. Card arrow swap -------------------------  */
 /* Joseph, 2026-12-04. Markup: .card-arrow_wrapper (circle) > .arrow-icon (points NE),
-   inside a card with data-card-hover (the script adds data-card-hover to the nearest link
-   if the card has none). The script copies the arrow ([data-card-arrow-clone]) and sets
+   inside a card or row root ([data-card-hover], [data-hover-line] or [data-card-link-root]; the
+   script adds data-card-hover to the nearest link if there is none). The script copies the arrow ([data-card-arrow-clone]) and sets
    --card-arrow-travel, the distance that takes an arrow just outside the circle. Until the
    script has run ([data-card-arrow-ready]) nothing here applies, so the card looks as built.
    On hover/focus: the arrow flies out to the NE, the copy follows in from the SW.
@@ -672,22 +672,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 [data-card-arrow-ready] [data-card-arrow-clone] {
   transform: translate(calc(-1 * var(--card-arrow-travel, 300%)), var(--card-arrow-travel, 300%));
 }
-/* Hover state: fine pointers only (no stuck state after a tap), plus keyboard focus */
+/* Hover state: fine pointers only (no stuck state after a tap), plus keyboard focus.
+   v1.22.1: the hover root is any card or row root, so stretched-link rows
+   (div[data-hover-line] with the link on the title) swap their arrow too. */
 @media (hover: hover) and (pointer: fine) {
-  [data-card-hover]:hover [data-card-arrow-ready] [data-card-arrow-main] {
+  :is([data-card-hover], [data-hover-line], [data-card-link-root]):hover [data-card-arrow-ready] [data-card-arrow-main] {
     transform: translate(var(--card-arrow-travel, 300%), calc(-1 * var(--card-arrow-travel, 300%)));
   }
-  [data-card-hover]:hover [data-card-arrow-ready] [data-card-arrow-clone] {
+  :is([data-card-hover], [data-hover-line], [data-card-link-root]):hover [data-card-arrow-ready] [data-card-arrow-clone] {
     transform: translate(0, 0);
     transition-delay: var(--card-arrow-follow);
   }
 }
-[data-card-hover]:focus-visible [data-card-arrow-ready] [data-card-arrow-main],
-[data-card-hover]:has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-main] {
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):focus-visible [data-card-arrow-ready] [data-card-arrow-main],
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-main] {
   transform: translate(var(--card-arrow-travel, 300%), calc(-1 * var(--card-arrow-travel, 300%)));
 }
-[data-card-hover]:focus-visible [data-card-arrow-ready] [data-card-arrow-clone],
-[data-card-hover]:has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-clone] {
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):focus-visible [data-card-arrow-ready] [data-card-arrow-clone],
+:is([data-card-hover], [data-hover-line], [data-card-link-root]):has(:focus-visible) [data-card-arrow-ready] [data-card-arrow-clone] {
   transform: translate(0, 0);
   transition-delay: var(--card-arrow-follow);
 }

@@ -3,6 +3,12 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.22.1** (2026-12-18): Card arrow swap on stretched-link rows. Since v1.17.0 the
+  Capabilities listing rows and template service rows are div[data-hover-line] with the link on
+  the title, so the arrow (which only listened to [data-card-hover] or a wrapping link) stopped
+  swapping. Section 13 and initCardArrows now treat [data-hover-line] and [data-card-link-root]
+  as hover roots too (hover and keyboard focus).
+
 - **v1.22.0** (2026-12-17): Stagger reveal fix. data-reveal="stagger" used the first
   Collection List found anywhere inside, so on the Market template header the Key services
   names (a list inside one fact card) animated instead of the 4 cards. A list now counts only

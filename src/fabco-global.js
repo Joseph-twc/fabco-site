@@ -1051,7 +1051,8 @@
       wrap.setAttribute("data-card-arrow-ready", "");
 
       let addedHover = null;
-      if (!wrap.closest("[data-card-hover]")) {
+      // v1.22.1: stretched-link rows ([data-hover-line] / [data-card-link-root]) are roots too
+      if (!wrap.closest("[data-card-hover], [data-hover-line], [data-card-link-root]")) {
         addedHover = wrap.closest("a") || wrap;
         addedHover.setAttribute("data-card-hover", "");
       }
