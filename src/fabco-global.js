@@ -881,7 +881,14 @@
     const own = Array.from(el.querySelectorAll("[data-reveal-item]"))
       .filter((n) => n.parentElement.closest("[data-reveal]") === el);
     if (own.length) return own;
-    const cms = el.matches(".w-dyn-items") ? el : el.querySelector(".w-dyn-items");
+    // A Collection List counts only when it is the element, or the element's direct child
+    // (v1.20.1): a list nested inside a card (Market fact card "Key services") is content,
+    // not the set of cards, so the cards themselves stagger.
+    const cms = el.matches(".w-dyn-items") ? el
+      : Array.from(el.querySelectorAll(".w-dyn-items")).find((n) => {
+          const list = n.closest(".w-dyn-list");
+          return list === el || list.parentElement === el;
+        });
     if (cms) return Array.from(cms.children);
     return Array.from(el.children);
   }
