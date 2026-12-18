@@ -2245,8 +2245,9 @@ void main() {`)
   }
   if (uGlow > 0.0) {
     float down = max(dot(normal, uGlowDir), 0.0);
-    float edge = pow(1.0 - max(normal.z, 0.0), 3.0);
-    outgoingLight += uGlowCol * uGlow * (0.7 * pow(down, 2.5) + 0.12 * edge * down);
+    // only faces that look almost straight at the glow (the undersides and their bevels):
+    // the steel is near black, so even a little added light reads strongly
+    outgoingLight += uGlowCol * uGlow * 0.8 * pow(down, 6.0);
   }`);
     };
     const solid = new THREE.Mesh(solidGeo, steel);
