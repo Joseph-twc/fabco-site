@@ -3,6 +3,9 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.27.4** (2026-12-18): Joseph's final hero values. GLOW_HERO = size 0.89, oval 0.53,
+  visible 0.6, x 89, y 87, scale 2.65, speed 3 (rest = GLOW defaults). MARK unchanged (1.2 / 0.6).
+
 - **v1.27.3** (2026-12-18): Joseph's corrected hero values (replace v1.27.2's). MARK.glowReflect 1.2,
   glowDrift 0.6 (back to v1.27.1). GLOW_HERO = size 1.05, oval 0.45, visible 0.34, x 92, y 88; every
   other glow setting uses the GLOW header defaults.

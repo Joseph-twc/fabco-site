@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.27.3)
+// FABCO: SITE SCRIPT  (fabco-site v1.27.4)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -812,7 +812,7 @@
   // The Home hero preset (preview only until it is set in the Designer): the glow sits
   // where the CSS hero blob was, centred 76% across and 88% down the hero
   // Joseph's tuned hero values (2026-12-18); the Designer copy lives on section[data-hero]
-  const GLOW_HERO = { size: "1.05", oval: "0.45", visible: "0.34", x: "92", y: "88" };
+  const GLOW_HERO = { size: "0.89", oval: "0.53", visible: "0.6", x: "89", y: "87", scale: "2.65", speed: "3" };
 
   function initGlows(container, opts, cleanups) {
     const preview = glowPreview();
