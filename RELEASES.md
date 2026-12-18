@@ -3,6 +3,14 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.24.0** (2026-12-18): Header glow now uses the footer gradient's look (Joseph: v1.23.0 read
+  as a normal page blob). Same domain-warped flow, burnt/orange/gold tones derived from the accent
+  (GRADIENT.warmth) and shader grain as the footer, shaped into a round-ish blob on the paper with
+  transparent edges. New GLOW settings scale 1.6, warp 0.75, mix 0.5, burnt 0.35, gold 0.7, grain
+  0.72, grainSize 1.2, speed 1.5, size 0.55 (wobble removed). CSS-pixel resolution (~0.35 Mpx at
+  1440). The v1.23.0 look stays as data-glow="blob" / ?glow=blob for comparison. Measured headless
+  1440x900: 30 draws/s in view, 0 off-screen, ~4 ms script/s, 0 layouts.
+
 - **v1.23.0** (2026-12-18): Header glow prototype (WebGL). data-glow on a page header section
   adds a small canvas at its top: a round-ish accent blob centred above the section so only its
   bottom 30% hangs into the header, slowly swirling (gold through the core) and breathing at the

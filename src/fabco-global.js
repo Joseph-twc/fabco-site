@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.23.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.24.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -24,7 +24,7 @@
 //     optional data-gradient-color, -bg, -speed, -scale, -warp, -grain, -grain-size,
 //     -grain-fps, -mix, -warmth, -fps. See GRADIENT and initGradients.
 //   Header glow: data-glow on a page header section (not the Home hero); optional
-//     data-glow-x, -size, -visible, -strength, -gold, -wobble, -speed. See GLOW and initGlows.
+//     data-glow-x, -size, -visible, -strength, -speed, -scale, -warp, -mix, -burnt, -gold, -grain. See GLOW and initGlows.
 //   Schedule chart: [data-schedule] > [data-schedule-axis] + rows, each with a track >
 //     [data-schedule-bar] (left/width % set in the Designer). See initSchedule.
 //   Dark sections the nav passes over: data-nav-theme="dark"  (inside the container,
@@ -96,20 +96,25 @@
     maxPixels: 2000000   // render budget; bigger screens render slightly softer to stay smooth
   };
 
-  // ===== HEADER GLOW SETTINGS (v1.23.0): the defaults for data-glow. Edit here. =====
-  // A soft orange blob hanging from the top edge of a page header, only its bottom part
-  // showing. Any element can override one in the Designer: data-glow-x="30",
+  // ===== HEADER GLOW SETTINGS (v1.24.0): the defaults for data-glow. Edit here. =====
+  // The footer gradient's flow as a round orange blob hanging from the top edge of a page
+  // header, only its bottom part showing. Any element can override one in the Designer: data-glow-x="30",
   // data-glow-visible="0.4", data-glow-strength="0.7", etc.
   const GLOW = {
-    color: "",           // empty = the Webflow accent variable (#f79520)
+    color: "",           // empty = the Webflow accent variable (#f79520); burnt + gold derive from it
     x: 50,               // centre, % across the header (0 = left edge, 100 = right edge)
-    size: 0.5,           // blob width as a share of the header width
+    size: 0.55,          // blob width as a share of the header width
     minSize: 340,        // ...but never narrower than this (px), so phones still get a glow
     visible: 0.3,        // how much of the blob shows below the header's top edge (0.3 = bottom 30%)
-    strength: 0.9,       // opacity at the centre (the blob grain mask thins it further)
-    gold: 0.35,          // how much gold highlight swirls through the orange (0 = flat orange)
-    wobble: 0.22,        // how far the edge breathes in and out
-    speed: 1,            // 0 = still
+    strength: 1,         // overall opacity
+    speed: 1.5,          // flow speed (the footer's value); 0 = still
+    scale: 1.6,          // lower = bigger, softer swirls
+    warp: 0.75,          // how much the swirls bend (the footer's value)
+    mix: 0.5,            // how much of the blob the colour fills
+    burnt: 0.35,         // how much burnt orange shows in the dense swirls (0 = none)
+    gold: 0.7,           // how much gold shows at the hottest points
+    grain: 0.72,         // grain strength (the footer's value)
+    grainSize: 1.2,      // grain size in CSS pixels
     fps: 30,             // frame cap
     delay: 0.5,          // seconds after the page intro starts before the glow fades in
     fade: 1.6            // fade-in length, seconds
@@ -727,25 +732,68 @@
   }
 
   // -------------------------------------------------------------------
-  // HEADER GLOW (v1.23.0; prototype on About, 2026-12-18)
-  // Put data-glow on a page header section. The script adds a small WebGL canvas at the
-  // top of it: a round-ish orange blob whose centre sits above the section, so only its
-  // bottom part (GLOW.visible) hangs into the header, slowly swirling and breathing.
-  // It sits in the same layer as the data-blob glows (under all content) and wears the
-  // same grain mask (--fabco-blob-grain), so it reads as one family with them.
-  // Cost: the canvas covers only the blob's box and renders at half resolution (the
-  // shape is soft and the grain is the CSS mask), about 70k pixels on a 1440 screen.
+  // HEADER GLOW (v1.24.0; prototype on About, 2026-12-18)
+  // Put data-glow on a page header section. The script adds a WebGL canvas at the top of
+  // it: the footer gradient's flow (same domain-warped noise, burnt / orange / gold tones
+  // from the accent, same grain) shaped into a round-ish blob on the paper colour. Its
+  // centre sits above the section, so only its bottom part (GLOW.visible) hangs into the
+  // header. Same layer as the data-blob glows (z -2, under all content).
+  // data-glow="blob" (or ?glow=blob) is the v1.23.0 look kept for comparison: a plain soft
+  // blob wearing the data-blob grain mask.
+  // Cost: the canvas covers only the blob's box, at CSS-pixel resolution (about 0.35 Mpx on
+  // a 1440 screen; the blob variant renders at half that).
   // Guards: nothing is drawn until the page has loaded and the intro has started (it
   // can't compete with the first paint); it stops when scrolled out of view or the tab
   // is hidden, so it never runs together with the footer gradient; one still frame
   // under reduced motion, on data-saver / low-memory devices, or if the first frames run
   // slow; no WebGL = nothing (the header still has its CSS blobs). Built per Barba page;
   // on leave the GPU context is released.
-  // Preview without the attribute: add ?glow to a staging URL (remembered for the visit;
-  // ?glow=off clears it). It puts data-glow on the page's first section (never Home).
+  // Preview without the attribute: add ?glow (or ?glow=blob) to a staging URL (remembered
+  // for the visit; ?glow=off clears it). It puts data-glow on the page's first section
+  // (never Home).
   // -------------------------------------------------------------------
 
   const GLOW_FS = [
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+    "precision highp float;",
+    "#else",
+    "precision mediump float;",
+    "#endif",
+    "uniform vec2 uR;uniform float uT,uK,uD,uX,uV,uW,uA,uG,uC,uS,uM,uZ,uN,uF;uniform vec3 uB,uH,uE;",
+    "float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}",
+    "void main(){",
+    // CSS pixels, y down from the canvas top (= the header's top edge)
+    " vec2 px=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)/uK;",
+    // blob space: centre above the edge, radius 1, slightly wider than tall
+    " vec2 q=(px-vec2(uX,-(.5-uV)*uD))/(uD*.5);q.x*=.9;",
+    " float t=uT;",
+    // the footer's flow: domain-warped noise, two layers of fbm bend the third
+    " vec2 p=q*uS+vec2(3.1,7.7);",
+    " vec2 w=vec2(fbm(p+vec2(0.,t*.6)),fbm(p+vec2(5.2,1.3)-t*.4));",
+    " vec2 r=vec2(fbm(p+uW*w+vec2(1.7,9.2)+t*.3),fbm(p+uW*w+vec2(8.3,2.8)-t*.25));",
+    " float f=smoothstep(.2,.8,fbm(p+uW*r));",
+    // round body whose rim follows the flow, hottest in the middle
+    " float d=length(q)+(f-.5)*.3;",
+    " float m=1.-smoothstep(.25,1.,d);",
+    " float k=clamp(f*1.15-.15+(uM-.5)*1.1+(m-.5)*.6,0.,1.);",
+    // ramp on paper: clear, orange, burnt in the dense swirls, gold at the hottest
+    " float a=smoothstep(.04,.42,k)*smoothstep(0.,.3,m)*uA;",
+    " vec3 c=mix(uB,uE,smoothstep(.5,.85,k)*uC);",
+    " c=mix(c,uH,smoothstep(.82,1.,k)*uG);",
+    // the footer's grain, in CSS pixels, stronger on bright areas
+    " vec2 gp=gl_FragCoord.xy/uZ+uF*vec2(37.1,91.7);",
+    " float g=n(gp)*.6+h(gp*1.7)*.4-.5;",
+    " c+=g*uN*(.06+.12*dot(c,vec3(.299,.587,.114)));",
+    " a=clamp(a+g*uN*.18*a,0.,1.);",
+    " gl_FragColor=vec4(c*a,a);",
+    "}"
+  ].join("\n");
+
+  // v1.23.0 look, kept for comparison: data-glow="blob" (or ?glow=blob). A plain soft blob
+  // like the data-blob glows: flat orange, gold in the core, breathing rim, CSS blob grain.
+  const GLOW_BLOB_FS = [
     "precision mediump float;",
     "uniform vec2 uR;uniform float uT,uK,uD,uX,uV,uW,uA,uG;uniform vec3 uB,uH;",
     "float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
@@ -772,21 +820,23 @@
     "}"
   ].join("\n");
 
+
   // ?glow preview switch (staging): remembered for the visit, ?glow=off clears it
   function glowPreview() {
     try {
       const v = new URLSearchParams(location.search).get("glow");
-      if (v !== null) sessionStorage.setItem("fabcoGlow", v === "off" || v === "0" ? "" : "1");
-      return sessionStorage.getItem("fabcoGlow") === "1";
+      if (v !== null) sessionStorage.setItem("fabcoGlow", v === "off" || v === "0" ? "" : v === "blob" ? "blob" : "1");
+      return sessionStorage.getItem("fabcoGlow") || "";
     } catch (e) {
       return false;
     }
   }
 
   function initGlows(container, opts, cleanups) {
-    if (glowPreview() && !container.querySelector("[data-glow], [data-hero]")) {
+    const preview = glowPreview();
+    if (preview && !container.querySelector("[data-glow], [data-hero]")) {
       const first = container.querySelector("section");
-      if (first) first.setAttribute("data-glow", "");
+      if (first) first.setAttribute("data-glow", preview === "blob" ? "blob" : "");
     }
     container.querySelectorAll("[data-glow]").forEach((el) => {
       const o = {};
@@ -799,16 +849,20 @@
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--_color---accent");
       const base = gradRgb(o.color) || gradRgb(accent) || gradRgb("#f79520");
       const [hh, ss, ll] = gradHsl(base);
-      const gold = gradFromHsl(hh + 0.035, ss, Math.min(0.78, ll + 0.12));
+      // Same derived tones as the footer gradient (GRADIENT.warmth)
+      const wm = GRADIENT.warmth;
+      const deep = gradFromHsl(hh - (0.015 + 0.03 * wm), ss * 1.05, ll * 0.62);
+      const gold = gradFromHsl(hh + (0.01 + 0.025 * wm), ss, Math.min(0.8, ll + 0.16));
 
+      const isBlob = el.getAttribute("data-glow") === "blob";
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
 
       const cv = document.createElement("canvas");
       cv.setAttribute("aria-hidden", "true");
       cv.setAttribute("data-glow-canvas", "");
       cv.style.cssText =
-        "position:absolute;top:0;z-index:-2;pointer-events:none;opacity:0;" +
-        "-webkit-mask:var(--fabco-blob-grain,none) 0 0/128px 128px;mask:var(--fabco-blob-grain,none) 0 0/128px 128px";
+        "position:absolute;top:0;z-index:-2;pointer-events:none;opacity:0" +
+        (isBlob ? ";-webkit-mask:var(--fabco-blob-grain,none) 0 0/128px 128px;mask:var(--fabco-blob-grain,none) 0 0/128px 128px" : "");
       const gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "low-power" });
       if (!gl) return;
 
@@ -823,7 +877,7 @@
         return s;
       };
       const vs = shader(gl.VERTEX_SHADER, GRAD_VS);
-      const fs = shader(gl.FRAGMENT_SHADER, GLOW_FS);
+      const fs = shader(gl.FRAGMENT_SHADER, isBlob ? GLOW_BLOB_FS : GLOW_FS);
       const prog = vs && fs && gl.createProgram();
       if (prog) {
         gl.attachShader(prog, vs);
@@ -838,24 +892,30 @@
       gl.enableVertexAttribArray(aLoc);
       gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
       const U = {};
-      ["uR", "uT", "uK", "uD", "uX", "uV", "uW", "uA", "uG", "uB", "uH"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
+      ["uR", "uT", "uK", "uD", "uX", "uV", "uW", "uA", "uG", "uC", "uS", "uM", "uZ", "uN", "uF", "uB", "uH", "uE"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
       gl.uniform1f(U.uV, Math.min(0.5, Math.max(0.05, o.visible)));
-      gl.uniform1f(U.uW, o.wobble);
-      gl.uniform1f(U.uA, Math.min(1, Math.max(0, o.strength)));
-      gl.uniform1f(U.uG, o.gold);
+      gl.uniform1f(U.uW, isBlob ? 0.22 : o.warp);
+      gl.uniform1f(U.uA, Math.min(1, Math.max(0, o.strength)) * (isBlob ? 0.9 : 1));
+      gl.uniform1f(U.uG, isBlob ? 0.35 : o.gold);
+      gl.uniform1f(U.uC, o.burnt);
+      gl.uniform1f(U.uS, o.scale);
+      gl.uniform1f(U.uM, o.mix);
+      gl.uniform1f(U.uN, o.grain);
+      gl.uniform1f(U.uF, Math.floor(Math.random() * 97));
       gl.uniform3fv(U.uB, base);
       gl.uniform3fv(U.uH, gold);
+      gl.uniform3fv(U.uE, deep);
       gl.clearColor(0, 0, 0, 0);
       el.prepend(cv);
 
       // Weak device: data saver or 2 GB memory or less gets one still frame
       const nav = navigator, conn = nav.connection || {};
       let still = !!conn.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2);
-      const K = 0.5; // render scale: half resolution, upscaled by the browser (the shape is soft)
+      const K = isBlob ? 0.5 : Math.min(window.devicePixelRatio || 1, 1); // CSS-pixel resolution: the grain needs it, more adds nothing
       let started = false, running = false, inView = false, raf = 0, last = 0, prev = 0, time = Math.random() * 40, slow = 0, frames = 0, lost = false, timer = 0;
 
       // The canvas covers only the blob's box: centred on x, from the top edge down to
-      // where the falloff (plus the wobble) ends
+      // where the falloff (plus the flowing rim) ends
       const layout = () => {
         const w = el.clientWidth, hgt = el.clientHeight;
         if (!w || !hgt) return false;
@@ -864,7 +924,7 @@
         const cx = (w * o.x) / 100;
         const left = Math.max(0, Math.round(cx - half));
         const right = Math.min(w, Math.round(cx + half));
-        const boxH = Math.min(hgt, Math.ceil(D * (Math.min(0.5, o.visible) + 0.5 * o.wobble + 0.04)));
+        const boxH = Math.min(hgt, Math.ceil(D * (Math.min(0.5, o.visible) + (isBlob ? 0.15 : 0.16))));
         const bw = Math.max(1, right - left);
         cv.style.left = left + "px";
         cv.style.width = bw + "px";
@@ -884,6 +944,7 @@
         gl.uniform2f(U.uR, cv.width, cv.height);
         gl.uniform1f(U.uK, cv.width / parseFloat(cv.style.width));
         gl.uniform1f(U.uT, time);
+        gl.uniform1f(U.uZ, Math.max(0.5, o.grainSize * K));
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
