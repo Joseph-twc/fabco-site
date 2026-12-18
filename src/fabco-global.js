@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.26.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.27.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -109,6 +109,9 @@
     minSize: 340,        // ...but never narrower than this (px), so phones still get a glow
     oval: 1.02,          // oval height as a share of its width (1 = circle)
     visible: 0.36,       // how much of the oval's height shows below the header's top edge
+    y: -1,               // -1 = hang from the top edge (headers). 0-100 = centre the oval this
+                         // % down the element instead (the Home hero: x 76, y 88); visible is
+                         // then ignored and the glow may run past the element's bottom
     strength: 1,         // opacity where the orange is thickest
     light: 0.38,         // lifts the orange toward white (0 = pure brand orange)
     mix: 0.53,           // how much of the oval the colour fills
@@ -760,16 +763,17 @@
     "#else",
     "precision mediump float;",
     "#endif",
-    "uniform vec2 uR;uniform float uT,uK,uD,uO,uX,uV,uW,uA,uL,uS,uM,uZ,uN,uF;uniform vec3 uB;",
+    "uniform vec2 uR;uniform float uT,uK,uD,uO,uX,uY,uW,uA,uL,uS,uM,uZ,uN,uF;uniform vec3 uB;",
     "float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}",
     "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}",
     "void main(){",
     // CSS pixels, y down from the canvas top (= the header's top edge)
     " vec2 px=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)/uK;",
-    // oval: uD wide, uD*uO tall, centre above the edge so uV of its height shows
+    // oval: uD wide, uD*uO tall, centred at (uX, uY) in canvas CSS pixels (above the
+    // canvas top when it hangs from a header's edge)
     " float H=uD*uO;",
-    " vec2 c0=vec2(uX,-(.5-uV)*H);",
+    " vec2 c0=vec2(uX,uY);",
     " vec2 q=(px-c0)/vec2(uD*.5,H*.5);",
     " float t=uT;",
     // the footer's flow (noise measured in pixels, so the oval doesn't stretch it)
@@ -793,22 +797,37 @@
     "}"
   ].join("\n");
 
-  // Staging preview switch: "" (off), "1" (glow on the first section) or "tune" (+ panel)
+  // Staging preview switch: "" (off), "1" (glow on the first section), "tune" (+ panel),
+  // "hero" (Home hero glow in place of its CSS blob), or "hero,tune"
   function glowPreview() {
     try {
       const v = new URLSearchParams(location.search).get("glow");
-      if (v !== null) sessionStorage.setItem("fabcoGlow", v === "off" || v === "0" ? "" : v === "tune" ? "tune" : "1");
+      if (v !== null) sessionStorage.setItem("fabcoGlow", v === "off" || v === "0" ? "" : v || "1");
       return sessionStorage.getItem("fabcoGlow") || "";
     } catch (e) {
       return "";
     }
   }
 
+  // The Home hero preset (preview only until it is set in the Designer): the glow sits
+  // where the CSS hero blob was, centred 76% across and 88% down the hero
+  const GLOW_HERO = { x: "76", y: "88", size: "0.84", oval: "0.55" };
+
   function initGlows(container, opts, cleanups) {
     const preview = glowPreview();
-    if (preview && !container.querySelector("[data-glow], [data-hero]")) {
+    const flags = preview.split(",");
+    const hero = container.querySelector("[data-hero]");
+    if (hero && flags.includes("hero") && !hero.hasAttribute("data-glow")) {
+      hero.setAttribute("data-glow", "");
+      Object.keys(GLOW_HERO).forEach((k) => hero.setAttribute("data-glow-" + k, GLOW_HERO[k]));
+    }
+    if (preview && !flags.includes("hero") && !container.querySelector("[data-glow], [data-hero]")) {
       const first = container.querySelector("section");
       if (first) first.setAttribute("data-glow", "");
+    }
+    // A hero with the glow drops its CSS blob (the glow replaces it)
+    if (hero && hero.hasAttribute("data-glow")) {
+      hero.querySelectorAll('[data-blob="hero"]').forEach((b) => (b.style.display = "none"));
     }
     container.querySelectorAll("[data-glow]").forEach((el) => {
       const o = {};
@@ -856,11 +875,10 @@
       gl.enableVertexAttribArray(aLoc);
       gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
       const U = {};
-      ["uR", "uT", "uK", "uD", "uO", "uX", "uV", "uW", "uA", "uL", "uS", "uM", "uZ", "uN", "uF", "uB"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
+      ["uR", "uT", "uK", "uD", "uO", "uX", "uY", "uW", "uA", "uL", "uS", "uM", "uZ", "uN", "uF", "uB"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
       // Settings that live in uniforms (set again when the tuning panel changes one)
       const setUniforms = () => {
         gl.uniform1f(U.uO, Math.max(0.1, o.oval));
-        gl.uniform1f(U.uV, Math.min(0.6, Math.max(0.05, o.visible)));
         gl.uniform1f(U.uW, o.warp);
         gl.uniform1f(U.uA, Math.min(1, Math.max(0, o.strength)));
         gl.uniform1f(U.uL, Math.min(1, Math.max(0, o.light)));
@@ -880,8 +898,9 @@
       let K = 1; // render scale: CSS pixels (the grain needs them), less on very big headers (GLOW.maxPixels)
       let started = false, running = false, inView = false, raf = 0, last = 0, prev = 0, time = Math.random() * 40, slow = 0, frames = 0, lost = false, timer = 0;
 
-      // The canvas covers only the oval's box: centred on x, from the top edge down to
-      // where the falloff (plus the flowing rim) ends
+      // The canvas covers only the oval's box: centred on x; from the top edge down to where
+      // the falloff (plus the flowing rim) ends, or around the centre when y is set
+      let boxLeft = 0, boxTop = 0;
       const layout = () => {
         const w = el.clientWidth, hgt = el.clientHeight;
         if (!w || !hgt) return false;
@@ -891,10 +910,23 @@
         const cx = (w * o.x) / 100;
         const left = Math.max(0, Math.round(cx - half));
         const right = Math.min(w, Math.round(cx + half));
-        const boxH = Math.min(hgt, Math.ceil(H * Math.min(0.6, o.visible) + D * 0.12));
+        let top = 0, boxH, cyRel;
+        if (o.y >= 0) {
+          const cy = (hgt * o.y) / 100;
+          top = Math.max(0, Math.round(cy - H * 0.5 - D * 0.12));
+          boxH = Math.max(1, Math.ceil(cy + H * 0.5 + D * 0.12) - top);
+          cyRel = cy - top;
+        } else {
+          const vis = Math.min(0.6, Math.max(0.05, o.visible));
+          boxH = Math.min(hgt, Math.ceil(H * vis + D * 0.12));
+          cyRel = -(0.5 - vis) * H;
+        }
         const bw = Math.max(1, right - left);
+        boxLeft = left;
+        boxTop = top;
         K = Math.min(window.devicePixelRatio || 1, 1, Math.sqrt(o.maxPixels / (bw * boxH)));
         cv.style.left = left + "px";
+        cv.style.top = top + "px";
         cv.style.width = bw + "px";
         cv.style.height = boxH + "px";
         const cw = Math.max(1, Math.round(bw * K)), ch = Math.max(1, Math.round(boxH * K));
@@ -905,6 +937,7 @@
         }
         gl.uniform1f(U.uD, D);
         gl.uniform1f(U.uX, cx - left);
+        gl.uniform1f(U.uY, cyRel);
         return true;
       };
       const draw = () => {
@@ -915,6 +948,36 @@
         gl.uniform1f(U.uZ, Math.max(0.5, o.grainSize * K));
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (probes.length && performance.now() - probeAt > 90) readProbes();
+      };
+
+      // Probes (v1.27.0): other code (the hero mark's lights) can ask how thick the glow is
+      // at points of the element. Read back from the frame just drawn, a few pixels at most
+      // 11 times a second, so the answer matches what is on screen.
+      const probes = [], px1 = new Uint8Array(4);
+      let probeAt = 0;
+      const readProbes = () => {
+        probeAt = performance.now();
+        const ch = cv.height, k = cv.width / parseFloat(cv.style.width);
+        probes.forEach((pr) => {
+          const x = Math.round((pr.x - boxLeft) * k), y = Math.round(ch - 1 - (pr.y - boxTop) * k);
+          if (x < 0 || y < 0 || x >= cv.width || y >= ch) return (pr.v = 0);
+          gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1);
+          pr.v = px1[3] / 255;
+        });
+      };
+      let shownAt = 0;
+      el.__fabcoGlow = {
+        // points: [{x, y}] in CSS px from the element's top left; returns the same objects,
+        // each with v = glow opacity there (0-1), already scaled by the fade-in
+        probe(points) {
+          probes.length = 0;
+          points.forEach((p) => probes.push(p));
+        },
+        presence() {
+          if (!started || lost) return 0;
+          return Math.min(1, (performance.now() - shownAt) / (o.fade * 1000));
+        }
       };
       const tick = (now) => {
         raf = requestAnimationFrame(tick);
@@ -954,6 +1017,7 @@
       const begin = () => {
         if (started || lost) return;
         started = true;
+        shownAt = performance.now();
         draw();
         cv.style.transition = "opacity " + (rmMQ.matches ? 0.4 : o.fade) + "s ease";
         requestAnimationFrame(() => (cv.style.opacity = "1"));
@@ -989,7 +1053,7 @@
           if (!running) draw();
         }
       };
-      if (preview === "tune") glowTunePanel(el, tuner, cleanups);
+      if (flags.includes("tune")) glowTunePanel(el, tuner, cleanups);
 
       cleanups.push(() => {
         stop();
@@ -1003,6 +1067,7 @@
         const ext = gl.getExtension("WEBGL_lose_context");
         if (ext) ext.loseContext();
         cv.remove();
+        delete el.__fabcoGlow;
       });
     });
   }
@@ -1015,6 +1080,7 @@
     ["oval", "Height (share of width)", 0.3, 1.2, 0.01],
     ["visible", "How much shows", 0.1, 0.6, 0.01],
     ["x", "Position across (%)", 0, 100, 1],
+    ["y", "Centre down (%; -1 = hang from top)", -1, 100, 1],
     ["strength", "Opacity", 0.1, 1, 0.01],
     ["light", "Lighter (toward white)", 0, 0.8, 0.01],
     ["mix", "Fill", 0, 1, 0.01],
@@ -1932,7 +1998,13 @@
     fillTime: 0.9,     // s, steel fill
     turn: 0.35,        // rad toward the cursor
     grain: 0.6,        // 0.75 is the saved alternative
-    narrow: 800        // px: below this the mark is centred at 90% width
+    narrow: 800,       // px: below this the mark is centred at 90% width
+    // Glow reflection (v1.27.0): with a data-glow on the hero, the heat light under the mark
+    // follows how thick the glow is beneath it, and drifts toward its hotter side, so the
+    // orange on the bevels swells and moves with the flow. 0 = off.
+    glowReflect: 1.8,  // how strongly the heat light follows the glow
+    glowDrift: 0.6,    // how far it slides toward the glow's hotter side
+    glowNeutral: 0.45  // glow thickness that gives the usual heat (0.9); thicker = brighter
   };
   const MARK_POLYS = [
     [[139, 0], [139, 29.46], [69.29, 69.69], [69.29, 120.18], [41.67, 104.23], [41.67, 85.63], [25.56, 94.93], [0, 80.17]],
@@ -2202,8 +2274,8 @@ void main() {`)
     };
     addPoint(0xffffff, 1.0 * MARK.contrast, [-0.55, 0.75, 0.55]); // key, upper left, in front
     addPoint(0xffffff, 0.7 * MARK.contrast, [0.75, 0.35, 0.25]);  // strip, right
-    addPoint(heat, 0.9, [0.05, -0.9, -0.25]); // heat from below
-    addPoint(cssHex("--hero-mark-core", MARK.gold), 0.2, [0.7, -0.6, -0.6]);                  // hot core, lower right, behind
+    const heatLight = addPoint(heat, 0.9, [0.05, -0.9, -0.25]); // heat from below
+    const coreLight = addPoint(cssHex("--hero-mark-core", MARK.gold), 0.2, [0.7, -0.6, -0.6]); // hot core, lower right, behind
     const rim = new THREE.DirectionalLight(0xdfe6ee, 0.35 * MARK.contrast);
     rim.position.set(420, 260, -320);
     scene.add(rim);
@@ -2239,7 +2311,36 @@ void main() {`)
         const [x, y, z] = p.userData.rel;
         p.position.set(group.position.x + x * 520 * 1.1, group.position.y + y * 520, z * 520 * 1.6);
       });
+      heatX = heatLight.position.x;
+      // Glow probes: under the mark, and to its left and right, in hero pixels
+      const v = group.position.clone().project(cam);
+      const hr = hero.getBoundingClientRect(), mr = host.getBoundingClientRect();
+      const mx = mr.left - hr.left + (v.x + 1) * 0.5 * w, my = mr.top - hr.top + (1 - v.y) * 0.5 * h;
+      const ms = w * size;
+      glowPts[0].x = mx; glowPts[0].y = my + ms * 0.35;
+      glowPts[1].x = mx - ms * 0.45; glowPts[1].y = my + ms * 0.25;
+      glowPts[2].x = mx + ms * 0.45; glowPts[2].y = my + ms * 0.25;
+      glowLinked = null; // hand the new points over on the next frame
       if (!running) renderer.render(scene, cam); // keep a still frame correct
+    }
+
+    // Glow reflection state (see MARK.glowReflect)
+    let heatX = 0, glowLinked = null, gC = MARK.glowNeutral, gD = 0;
+    const glowPts = [{ x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }];
+    function followGlow() {
+      const g = hero.__fabcoGlow;
+      if (!g || !MARK.glowReflect) return;
+      if (glowLinked !== g) {
+        g.probe(glowPts);
+        glowLinked = g;
+      }
+      const pres = g.presence();
+      gC += (glowPts[0].v - gC) * 0.06;
+      gD += (glowPts[2].v - glowPts[1].v - gD) * 0.04;
+      const k = 1 + pres * MARK.glowReflect * (gC - MARK.glowNeutral);
+      heatLight.intensity = 0.9 * Math.max(0.35, k);
+      coreLight.intensity = 0.2 * Math.max(0.5, 1 + pres * 0.8 * (gC - MARK.glowNeutral));
+      heatLight.position.x = heatX + pres * gD * MARK.glowDrift * 520;
     }
 
     // Pointer: a fine pointer turns the mark; touch gets the idle sway only
@@ -2276,6 +2377,7 @@ void main() {`)
       const idle = reduce ? 0 : Math.sin(now / 2600) * 0.06;
       group.rotation.y = base.y + cx * MARK.turn + idle;
       group.rotation.x = base.x + cy * MARK.turn * 0.5;
+      followGlow();
       renderer.render(scene, cam);
       if (running) raf = requestAnimationFrame(frame);
     }
