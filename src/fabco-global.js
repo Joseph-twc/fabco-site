@@ -2346,6 +2346,10 @@ void main() {`)
       if (!running) renderer.render(scene, cam); // keep a still frame correct
     }
 
+    // Staging tuning (?glow=...tune): a handle for checking the lights from the console
+    try {
+      if ((sessionStorage.getItem("fabcoGlow") || "").includes("tune")) window.__fabcoHeroDebug = { heatLight, coreLight, sweepU, MARK, scene, steel };
+    } catch (e) {}
     // Glow reflection state (see MARK.glowReflect)
     let heatX = 0, glowLinked = null, gC = MARK.glowNeutral, gD = 0;
     const glowPts = [{ x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }, { x: 0, y: 0, v: 0 }];
