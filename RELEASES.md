@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.27.2** (2026-12-18): Joseph's tuned hero values. MARK.glowReflect 2.1, glowDrift 2.
+  GLOW_HERO preview preset = size 1, oval 0.55, x 92, y 91, light 0.47, mix 0.62, scale 2.45,
+  warp 1.4, grain 1.08 (the same attrs go on section[data-hero] in the Designer).
+
 - **v1.27.1** (2026-12-18): Hero mark reflection tuning. An extra shader "bounce" on faces
   toward the glow was tried and removed (it painted the end faces flat brown: the steel is near
   black, so any added light reads strongly). The heat light alone carries it: MARK.glowReflect 1.2
