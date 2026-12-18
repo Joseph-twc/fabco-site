@@ -3,6 +3,11 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.28.0** (2026-12-18): Services (Global CSS section 26). The Service template's
+  "What's included" RichText (.svc-included) draws its CMS bullet list as numbered rows with
+  hairlines instead of bullets. Services lists (.svc-list) hide the row that links to the current
+  page (.w--current), so "The rest of the package" skips the service you're on.
+
 - **v1.27.4** (2026-12-18): Joseph's final hero values. GLOW_HERO = size 0.89, oval 0.53,
   visible 0.6, x 89, y 87, scale 2.65, speed 3 (rest = GLOW defaults). MARK unchanged (1.2 / 0.6).
 

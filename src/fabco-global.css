@@ -1,5 +1,5 @@
 /*
-  FABCO — GLOBAL CSS  (fabco-site v1.27.4)
+  FABCO — GLOBAL CSS  (fabco-site v1.28.0)
   Source of truth: src/fabco-global.css in github.com/Joseph-twc/fabco-site.
   Loaded by Webflow from Cloudflare Pages (fabco.min.css), linked in the Global CSS embed.
   Version history: RELEASES.md (pre-hosting history at the bottom).
@@ -1259,4 +1259,39 @@ html:not(.wf-design-mode) [data-hide-with-next]:has(+ .w-dyn-bind-empty) {
   .mkt-faq_icon::after {
     transition: none;
   }
+}
+
+/* ===== 26. SERVICES (v1.28.0) =====
+   Service template, "(01) What's included": the CMS field is a bullet list (<ul><li>), and
+   bullets break the site's rules, so the RichText (class .svc-included) draws each item as a
+   numbered row with a hairline, like the milestone and spec rows. Editors keep typing bullets.
+   Services lists (.svc-list): a row whose link points at the page you're on (Webflow adds
+   .w--current) is hidden, so "The rest of the package" never lists the current service. */
+.svc-included ul,
+.svc-included ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: svc-incl;
+  border-top: 1px solid var(--_color---border-default, #c6ccd2);
+}
+.svc-included li {
+  counter-increment: svc-incl;
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  column-gap: 1em;
+  align-items: baseline;
+  margin: 0;
+  padding: 1.25em 0;
+  border-bottom: 1px solid var(--_color---border-default, #c6ccd2);
+}
+.svc-included li::before {
+  content: "(" counter(svc-incl, decimal-leading-zero) ")";
+  font-size: var(--_type---size-label, 0.6875em);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--_color---text-secondary, #5f6a74);
+}
+html:not(.wf-design-mode) .svc-list > .w-dyn-item:has(a.w--current) {
+  display: none;
 }
