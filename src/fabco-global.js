@@ -1089,6 +1089,11 @@
     ["speed", "Speed", 0, 3, 0.05],
     ["grain", "Grain", 0, 1.5, 0.02]
   ];
+  const GLOW_TUNE_MARK = [
+    ["glowReflect", "Mark: heat light follows the glow", 0, 3, 0.05],
+    ["glowBounce", "Mark: glow on the undersides", 0, 2, 0.05],
+    ["glowDrift", "Mark: light slides to the hot side", 0, 2, 0.05]
+  ];
 
   function glowTunePanel(el, tuner, cleanups) {
     const box = document.createElement("div");
@@ -1101,7 +1106,11 @@
     title.textContent = "Header glow (staging)";
     title.style.cssText = "font-weight:600;margin-bottom:8px";
     box.appendChild(title);
-    GLOW_TUNE.forEach(([key, label, min, max, step]) => {
+    // On the Home hero, three more sliders tune the mark's reflection (MARK.glow*)
+    const markRows = el.hasAttribute("data-hero") ? GLOW_TUNE_MARK : [];
+    const rows = GLOW_TUNE.map((r) => [r, () => tuner.o[r[0]], (v) => tuner.set(r[0], v)])
+      .concat(markRows.map((r) => [r, () => MARK[r[0]], (v) => (MARK[r[0]] = v)]));
+    rows.forEach(([[key, label, min, max, step], get, set]) => {
       const row = document.createElement("label");
       row.style.cssText = "display:block;margin-bottom:8px";
       const top = document.createElement("div");
@@ -1109,19 +1118,19 @@
       const name = document.createElement("span");
       name.textContent = label;
       const val = document.createElement("span");
-      val.textContent = tuner.o[key];
+      val.textContent = get();
       top.append(name, val);
       const input = document.createElement("input");
       input.type = "range";
       input.min = min;
       input.max = max;
       input.step = step;
-      input.value = tuner.o[key];
+      input.value = get();
       input.style.cssText = "width:100%;accent-color:#f79520";
       input.addEventListener("input", () => {
         const v = parseFloat(input.value);
         val.textContent = v;
-        tuner.set(key, v);
+        set(v);
       });
       row.append(top, input);
       box.appendChild(row);
@@ -1136,7 +1145,8 @@
     copy.addEventListener("click", () => {
       const parts = GLOW_TUNE.map(([key]) => key)
         .filter((key) => tuner.o[key] !== GLOW[key])
-        .map((key) => "data-glow-" + key + '="' + tuner.o[key] + '"');
+        .map((key) => "data-glow-" + key + '="' + tuner.o[key] + '"')
+        .concat(markRows.map(([key]) => "MARK." + key + " = " + MARK[key]));
       out.value = parts.length ? parts.join("\n") : "(all defaults)";
       out.select();
       if (navigator.clipboard) navigator.clipboard.writeText(out.value).catch(() => {});
@@ -2002,7 +2012,7 @@
     // Glow reflection (v1.27.0): with a data-glow on the hero, the heat light under the mark
     // follows how thick the glow is beneath it, and drifts toward its hotter side, so the
     // orange on the bevels swells and moves with the flow. 0 = off.
-    glowReflect: 1.8,  // how strongly the heat light follows the glow
+    glowReflect: 0.8,  // how strongly the heat light follows the glow
     glowDrift: 0.6,    // how far it slides toward the glow's hotter side
     glowNeutral: 0.45, // glow thickness that gives the usual heat (0.9); thicker = brighter
     glowBounce: 0.6    // orange bounce on the faces (and bevels) that look down at the glow
@@ -2350,7 +2360,7 @@ void main() {`)
       gC += (glowPts[0].v - gC) * 0.06;
       gD += (glowPts[2].v - glowPts[1].v - gD) * 0.04;
       const k = 1 + pres * MARK.glowReflect * (gC - MARK.glowNeutral);
-      heatLight.intensity = 0.9 * Math.max(0.35, k);
+      heatLight.intensity = 0.9 * Math.min(1.6, Math.max(0.35, k));
       coreLight.intensity = 0.2 * Math.max(0.5, 1 + pres * 0.8 * (gC - MARK.glowNeutral));
       heatLight.position.x = heatX + pres * gD * MARK.glowDrift * 520;
       // The bounce lives in view space: rotate "down at the glow" by nothing (the camera
