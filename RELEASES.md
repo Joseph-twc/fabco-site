@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.26.0** (2026-12-18): Header glow defaults set to Joseph's tuned values from the ?glow=tune
+  panel: size 0.84, oval 1.02, visible 0.36, x 73, strength 1, light 0.38, mix 0.53, scale 2.35,
+  warp 0.95, speed 2.2, grain 1.04. A header now needs only data-glow (no extra attributes).
+
 - **v1.25.0** (2026-12-18): Header glow tuned to Joseph's notes. Brand orange only (no burnt or
   gold; the flow shows as thicker and thinner orange), lifted toward white (GLOW.light 0.2,
   strength 0.85). Now an oval: width 0.67 of the header (was 0.55), height 0.65 of its width,

@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.25.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.26.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -96,25 +96,26 @@
     maxPixels: 2000000   // render budget; bigger screens render slightly softer to stay smooth
   };
 
-  // ===== HEADER GLOW SETTINGS (v1.25.0): the defaults for data-glow. Edit here. =====
+  // ===== HEADER GLOW SETTINGS (v1.26.0): the defaults for data-glow. Edit here. =====
+  // Joseph's values from the ?glow=tune panel (2026-12-18).
   // The footer gradient's flow as a soft orange oval hanging from the top edge of a page
   // header, only its bottom part showing. Any element can override one in the Designer:
   // data-glow-x="30", data-glow-visible="0.5", data-glow-light="0.3", etc.
   // Easiest way to tune: open a staging page with ?glow=tune (sliders + "Copy values").
   const GLOW = {
     color: "",           // empty = the Webflow accent variable (#f79520)
-    x: 50,               // centre, % across the header (0 = left edge, 100 = right edge)
-    size: 0.67,          // oval width as a share of the header width
+    x: 73,               // centre, % across the header (0 = left edge, 100 = right edge)
+    size: 0.84,          // oval width as a share of the header width
     minSize: 340,        // ...but never narrower than this (px), so phones still get a glow
-    oval: 0.65,          // oval height as a share of its width (1 = circle)
-    visible: 0.42,       // how much of the oval's height shows below the header's top edge
-    strength: 0.85,      // opacity where the orange is thickest
-    light: 0.2,          // lifts the orange toward white (0 = pure brand orange)
-    mix: 0.5,            // how much of the oval the colour fills
-    scale: 1.6,          // lower = bigger, softer swirls
-    warp: 0.75,          // how much the swirls bend (the footer's value)
-    speed: 1.5,          // flow speed (the footer's value); 0 = still
-    grain: 0.72,         // grain strength (the footer's value)
+    oval: 1.02,          // oval height as a share of its width (1 = circle)
+    visible: 0.36,       // how much of the oval's height shows below the header's top edge
+    strength: 1,         // opacity where the orange is thickest
+    light: 0.38,         // lifts the orange toward white (0 = pure brand orange)
+    mix: 0.53,           // how much of the oval the colour fills
+    scale: 2.35,         // lower = bigger, softer swirls
+    warp: 0.95,          // how much the swirls bend
+    speed: 2.2,          // flow speed; 0 = still
+    grain: 1.04,         // grain strength
     grainSize: 1.2,      // grain size in CSS pixels
     fps: 30,             // frame cap
     delay: 0.5,          // seconds after the page intro starts before the glow fades in
