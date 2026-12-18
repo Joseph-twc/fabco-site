@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.27.2)
+// FABCO: SITE SCRIPT  (fabco-site v1.27.3)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -812,7 +812,7 @@
   // The Home hero preset (preview only until it is set in the Designer): the glow sits
   // where the CSS hero blob was, centred 76% across and 88% down the hero
   // Joseph's tuned hero values (2026-12-18); the Designer copy lives on section[data-hero]
-  const GLOW_HERO = { size: "1", oval: "0.55", x: "92", y: "91", light: "0.47", mix: "0.62", scale: "2.45", warp: "1.4", grain: "1.08" };
+  const GLOW_HERO = { size: "1.05", oval: "0.45", visible: "0.34", x: "92", y: "88" };
 
   function initGlows(container, opts, cleanups) {
     const preview = glowPreview();
@@ -2012,8 +2012,8 @@
     // Glow reflection (v1.27.0): with a data-glow on the hero, the heat light under the mark
     // follows how thick the glow is beneath it, and drifts toward its hotter side, so the
     // orange on the bevels swells and moves with the flow. 0 = off.
-    glowReflect: 2.1,  // how strongly the heat light follows the glow
-    glowDrift: 2,      // how far it slides toward the glow's hotter side
+    glowReflect: 1.2,  // how strongly the heat light follows the glow
+    glowDrift: 0.6,    // how far it slides toward the glow's hotter side
     glowNeutral: 0.45  // glow thickness that gives the usual heat (0.9); thicker = brighter
   };
   const MARK_POLYS = [
