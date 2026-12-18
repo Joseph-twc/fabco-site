@@ -3,6 +3,10 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.26.1** (2026-12-18): Header glow pixel budget (GLOW.maxPixels 1.2 Mpx). Joseph's larger
+  oval made the canvas 2229x1179 CSS px (2.6 Mpx) on a 2880-wide window; past the budget it now
+  renders at a lower scale (the shape is soft; grain keeps its CSS size). 1440 screens are unchanged.
+
 - **v1.26.0** (2026-12-18): Header glow defaults set to Joseph's tuned values from the ?glow=tune
   panel: size 0.84, oval 1.02, visible 0.36, x 73, strength 1, light 0.38, mix 0.53, scale 2.35,
   warp 0.95, speed 2.2, grain 1.04. A header now needs only data-glow (no extra attributes).

@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.26.0)
+// FABCO: SITE SCRIPT  (fabco-site v1.26.1)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -118,6 +118,7 @@
     grain: 1.04,         // grain strength
     grainSize: 1.2,      // grain size in CSS pixels
     fps: 30,             // frame cap
+    maxPixels: 1200000,  // render budget; very wide screens render the soft shape slightly softer
     delay: 0.5,          // seconds after the page intro starts before the glow fades in
     fade: 1.6            // fade-in length, seconds
   };
@@ -876,7 +877,7 @@
       // Weak device: data saver, 2 GB memory or less, or 2 cores or fewer gets one still frame
       const nav = navigator, conn = nav.connection || {};
       let still = !!conn.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2);
-      const K = Math.min(window.devicePixelRatio || 1, 1); // CSS-pixel resolution: the grain needs it, more adds nothing
+      let K = 1; // render scale: CSS pixels (the grain needs them), less on very big headers (GLOW.maxPixels)
       let started = false, running = false, inView = false, raf = 0, last = 0, prev = 0, time = Math.random() * 40, slow = 0, frames = 0, lost = false, timer = 0;
 
       // The canvas covers only the oval's box: centred on x, from the top edge down to
@@ -892,6 +893,7 @@
         const right = Math.min(w, Math.round(cx + half));
         const boxH = Math.min(hgt, Math.ceil(H * Math.min(0.6, o.visible) + D * 0.12));
         const bw = Math.max(1, right - left);
+        K = Math.min(window.devicePixelRatio || 1, 1, Math.sqrt(o.maxPixels / (bw * boxH)));
         cv.style.left = left + "px";
         cv.style.width = bw + "px";
         cv.style.height = boxH + "px";
