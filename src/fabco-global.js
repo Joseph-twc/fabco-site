@@ -1,5 +1,5 @@
 // =====================================================================
-// FABCO: SITE SCRIPT  (fabco-site v1.22.1)
+// FABCO: SITE SCRIPT  (fabco-site v1.23.0)
 // Source of truth: src/fabco-global.js in github.com/Joseph-twc/fabco-site.
 // Loaded by Webflow from Cloudflare Pages (fabco.min.js), after the libraries in Footer code.
 // To tune the reveals, edit REVEAL just below the "use strict" line.
@@ -23,6 +23,8 @@
 //   Gradient: data-gradient on any element (the footer's [data-footer-parallax-inner]);
 //     optional data-gradient-color, -bg, -speed, -scale, -warp, -grain, -grain-size,
 //     -grain-fps, -mix, -warmth, -fps. See GRADIENT and initGradients.
+//   Header glow: data-glow on a page header section (not the Home hero); optional
+//     data-glow-x, -size, -visible, -strength, -gold, -wobble, -speed. See GLOW and initGlows.
 //   Schedule chart: [data-schedule] > [data-schedule-axis] + rows, each with a track >
 //     [data-schedule-bar] (left/width % set in the Designer). See initSchedule.
 //   Dark sections the nav passes over: data-nav-theme="dark"  (inside the container,
@@ -92,6 +94,25 @@
     warmth: 0.86,        // pushes shadows toward red and highlights toward gold
     fps: 30,             // frame cap
     maxPixels: 2000000   // render budget; bigger screens render slightly softer to stay smooth
+  };
+
+  // ===== HEADER GLOW SETTINGS (v1.23.0): the defaults for data-glow. Edit here. =====
+  // A soft orange blob hanging from the top edge of a page header, only its bottom part
+  // showing. Any element can override one in the Designer: data-glow-x="30",
+  // data-glow-visible="0.4", data-glow-strength="0.7", etc.
+  const GLOW = {
+    color: "",           // empty = the Webflow accent variable (#f79520)
+    x: 50,               // centre, % across the header (0 = left edge, 100 = right edge)
+    size: 0.5,           // blob width as a share of the header width
+    minSize: 340,        // ...but never narrower than this (px), so phones still get a glow
+    visible: 0.3,        // how much of the blob shows below the header's top edge (0.3 = bottom 30%)
+    strength: 0.9,       // opacity at the centre (the blob grain mask thins it further)
+    gold: 0.35,          // how much gold highlight swirls through the orange (0 = flat orange)
+    wobble: 0.22,        // how far the edge breathes in and out
+    speed: 1,            // 0 = still
+    fps: 30,             // frame cap
+    delay: 0.5,          // seconds after the page intro starts before the glow fades in
+    fade: 1.6            // fade-in length, seconds
   };
 
   // Running twice would start Barba twice and bind every nav click twice.
@@ -698,6 +719,247 @@
         if (rmMQ.removeEventListener) rmMQ.removeEventListener("change", onMotion);
         cv.removeEventListener("webglcontextlost", onLost);
         // Free the GPU context now (browsers allow only a handful at once)
+        const ext = gl.getExtension("WEBGL_lose_context");
+        if (ext) ext.loseContext();
+        cv.remove();
+      });
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // HEADER GLOW (v1.23.0; prototype on About, 2026-12-18)
+  // Put data-glow on a page header section. The script adds a small WebGL canvas at the
+  // top of it: a round-ish orange blob whose centre sits above the section, so only its
+  // bottom part (GLOW.visible) hangs into the header, slowly swirling and breathing.
+  // It sits in the same layer as the data-blob glows (under all content) and wears the
+  // same grain mask (--fabco-blob-grain), so it reads as one family with them.
+  // Cost: the canvas covers only the blob's box and renders at half resolution (the
+  // shape is soft and the grain is the CSS mask), about 70k pixels on a 1440 screen.
+  // Guards: nothing is drawn until the page has loaded and the intro has started (it
+  // can't compete with the first paint); it stops when scrolled out of view or the tab
+  // is hidden, so it never runs together with the footer gradient; one still frame
+  // under reduced motion, on data-saver / low-memory devices, or if the first frames run
+  // slow; no WebGL = nothing (the header still has its CSS blobs). Built per Barba page;
+  // on leave the GPU context is released.
+  // Preview without the attribute: add ?glow to a staging URL (remembered for the visit;
+  // ?glow=off clears it). It puts data-glow on the page's first section (never Home).
+  // -------------------------------------------------------------------
+
+  const GLOW_FS = [
+    "precision mediump float;",
+    "uniform vec2 uR;uniform float uT,uK,uD,uX,uV,uW,uA,uG;uniform vec3 uB,uH;",
+    "float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}",
+    "void main(){",
+    // CSS pixels, y down from the canvas top (= the header's top edge)
+    " vec2 px=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)/uK;",
+    // blob space: centre above the edge, radius 1, slightly wider than tall
+    " vec2 q=(px-vec2(uX,-(.5-uV)*uD))/(uD*.5);q.x*=.9;",
+    " float t=uT;",
+    // the edge breathes: noise sampled around the rim, plus a slow swell
+    " vec2 dir=q/max(length(q),.001);",
+    " float e=fbm(dir*1.4+vec2(t*.35,-t*.22))-.5;",
+    " float d=length(q)*(1.+.04*sin(t*.9))+e*uW;",
+    // body: full in the middle, soft shoulder, gone by the rim
+    " float a=1.-smoothstep(.3,1.,d);a=a*a*(3.-2.*a);",
+    // gold swirling through the hot core
+    " vec2 sp=q*1.6+vec2(0.,t*.25);",
+    " float s=fbm(sp+1.2*vec2(fbm(sp+t*.2),fbm(sp+vec2(5.2,1.3)-t*.15)));",
+    " vec3 c=mix(uB,uH,smoothstep(.45,.85,s)*(1.-smoothstep(.1,.75,d))*uG);",
+    " a*=uA;",
+    " gl_FragColor=vec4(c*a,a);",
+    "}"
+  ].join("\n");
+
+  // ?glow preview switch (staging): remembered for the visit, ?glow=off clears it
+  function glowPreview() {
+    try {
+      const v = new URLSearchParams(location.search).get("glow");
+      if (v !== null) sessionStorage.setItem("fabcoGlow", v === "off" || v === "0" ? "" : "1");
+      return sessionStorage.getItem("fabcoGlow") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function initGlows(container, opts, cleanups) {
+    if (glowPreview() && !container.querySelector("[data-glow], [data-hero]")) {
+      const first = container.querySelector("section");
+      if (first) first.setAttribute("data-glow", "");
+    }
+    container.querySelectorAll("[data-glow]").forEach((el) => {
+      const o = {};
+      Object.keys(GLOW).forEach((key) => {
+        const raw = el.getAttribute("data-glow-" + key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase()));
+        const num = typeof GLOW[key] === "number";
+        const val = raw === null || raw === "" ? GLOW[key] : num ? parseFloat(raw) : raw;
+        o[key] = num && !isFinite(val) ? GLOW[key] : val;
+      });
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--_color---accent");
+      const base = gradRgb(o.color) || gradRgb(accent) || gradRgb("#f79520");
+      const [hh, ss, ll] = gradHsl(base);
+      const gold = gradFromHsl(hh + 0.035, ss, Math.min(0.78, ll + 0.12));
+
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+
+      const cv = document.createElement("canvas");
+      cv.setAttribute("aria-hidden", "true");
+      cv.setAttribute("data-glow-canvas", "");
+      cv.style.cssText =
+        "position:absolute;top:0;z-index:-2;pointer-events:none;opacity:0;" +
+        "-webkit-mask:var(--fabco-blob-grain,none) 0 0/128px 128px;mask:var(--fabco-blob-grain,none) 0 0/128px 128px";
+      const gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "low-power" });
+      if (!gl) return;
+
+      const shader = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.warn("[FabCo] glow shader:", gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      };
+      const vs = shader(gl.VERTEX_SHADER, GRAD_VS);
+      const fs = shader(gl.FRAGMENT_SHADER, GLOW_FS);
+      const prog = vs && fs && gl.createProgram();
+      if (prog) {
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+      }
+      if (!prog || !gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const aLoc = gl.getAttribLocation(prog, "a");
+      gl.enableVertexAttribArray(aLoc);
+      gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+      const U = {};
+      ["uR", "uT", "uK", "uD", "uX", "uV", "uW", "uA", "uG", "uB", "uH"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
+      gl.uniform1f(U.uV, Math.min(0.5, Math.max(0.05, o.visible)));
+      gl.uniform1f(U.uW, o.wobble);
+      gl.uniform1f(U.uA, Math.min(1, Math.max(0, o.strength)));
+      gl.uniform1f(U.uG, o.gold);
+      gl.uniform3fv(U.uB, base);
+      gl.uniform3fv(U.uH, gold);
+      gl.clearColor(0, 0, 0, 0);
+      el.prepend(cv);
+
+      // Weak device: data saver or 2 GB memory or less gets one still frame
+      const nav = navigator, conn = nav.connection || {};
+      let still = !!conn.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2);
+      const K = 0.5; // render scale: half resolution, upscaled by the browser (the shape is soft)
+      let started = false, running = false, inView = false, raf = 0, last = 0, prev = 0, time = Math.random() * 40, slow = 0, frames = 0, lost = false, timer = 0;
+
+      // The canvas covers only the blob's box: centred on x, from the top edge down to
+      // where the falloff (plus the wobble) ends
+      const layout = () => {
+        const w = el.clientWidth, hgt = el.clientHeight;
+        if (!w || !hgt) return false;
+        const D = Math.max(o.size * w, Math.min(o.minSize, w * 1.2));
+        const half = D * 0.62;
+        const cx = (w * o.x) / 100;
+        const left = Math.max(0, Math.round(cx - half));
+        const right = Math.min(w, Math.round(cx + half));
+        const boxH = Math.min(hgt, Math.ceil(D * (Math.min(0.5, o.visible) + 0.5 * o.wobble + 0.04)));
+        const bw = Math.max(1, right - left);
+        cv.style.left = left + "px";
+        cv.style.width = bw + "px";
+        cv.style.height = boxH + "px";
+        const cw = Math.max(1, Math.round(bw * K)), ch = Math.max(1, Math.round(boxH * K));
+        if (cv.width !== cw || cv.height !== ch) {
+          cv.width = cw;
+          cv.height = ch;
+          gl.viewport(0, 0, cw, ch);
+        }
+        gl.uniform1f(U.uD, D);
+        gl.uniform1f(U.uX, cx - left);
+        return true;
+      };
+      const draw = () => {
+        if (lost || !layout()) return;
+        gl.uniform2f(U.uR, cv.width, cv.height);
+        gl.uniform1f(U.uK, cv.width / parseFloat(cv.style.width));
+        gl.uniform1f(U.uT, time);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const tick = (now) => {
+        raf = requestAnimationFrame(tick);
+        if (now - last < 1000 / o.fps - 1) return;
+        const dt = prev ? (now - prev) / 1000 : 0;
+        // Slow-device check over the first second: mostly long frames = settle on a still
+        if (prev && ++frames <= 30 && dt > 0.07 && ++slow > 12) {
+          still = true;
+          stop();
+          return;
+        }
+        prev = last = now;
+        time += Math.min(0.1, dt) * o.speed * 0.25;
+        draw();
+      };
+      const canRun = () => started && !still && !lost && inView && !document.hidden && !rmMQ.matches && o.speed > 0;
+      const start = () => {
+        if (running || !canRun()) return;
+        running = true;
+        prev = 0;
+        raf = requestAnimationFrame(tick);
+      };
+      const stop = () => {
+        running = false;
+        cancelAnimationFrame(raf);
+      };
+      const onVis = () => (document.hidden ? stop() : start());
+      const onMotion = () => (rmMQ.matches ? stop() : start());
+      const onLost = (e) => {
+        e.preventDefault();
+        lost = true;
+        stop();
+        cv.style.opacity = "0";
+      };
+
+      // Begin after the page has loaded and the intro is under way: first frame, fade in, run
+      const begin = () => {
+        if (started || lost) return;
+        started = true;
+        draw();
+        const quick = rmMQ.matches;
+        cv.style.transition = "opacity " + (quick ? 0.4 : o.fade) + "s ease";
+        requestAnimationFrame(() => (cv.style.opacity = "1"));
+        start();
+      };
+      const schedule = () => {
+        timer = setTimeout(begin, Math.max(0, ((opts && opts.delay) || 0) + o.delay) * 1000);
+      };
+      const onLoad = () => schedule();
+      if (document.readyState === "complete") schedule();
+      else window.addEventListener("load", onLoad, { once: true });
+
+      const io = new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        inView ? start() : stop();
+      });
+      io.observe(el);
+      const ro = new ResizeObserver(() => {
+        if (started && !running) draw();
+      });
+      ro.observe(el);
+      document.addEventListener("visibilitychange", onVis);
+      if (rmMQ.addEventListener) rmMQ.addEventListener("change", onMotion);
+      cv.addEventListener("webglcontextlost", onLost);
+
+      cleanups.push(() => {
+        stop();
+        clearTimeout(timer);
+        window.removeEventListener("load", onLoad);
+        io.disconnect();
+        ro.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        if (rmMQ.removeEventListener) rmMQ.removeEventListener("change", onMotion);
+        cv.removeEventListener("webglcontextlost", onLost);
         const ext = gl.getExtension("WEBGL_lose_context");
         if (ext) ext.loseContext();
         cv.remove();
@@ -2154,6 +2416,8 @@ void main() {`)
       safe("capabilities index", () => initCapIndex(container, cleanups));
       // Runs under reduced motion too: it draws one still frame
       safe("gradients", () => initGradients(container, cleanups));
+      // Header glow (v1.23.0): one still frame under reduced motion
+      safe("header glow", () => initGlows(container, opts, cleanups));
       // Runs under reduced motion too: it shows the bars complete, with no playhead
       safe("schedule", () => initSchedule(container, cleanups));
       // Content, not decoration: the Projects filter runs under reduced motion too

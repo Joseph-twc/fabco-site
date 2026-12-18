@@ -3,6 +3,17 @@
 Newest first. Since v1.2.0 Cloudflare Pages serves the latest commit of each branch (see README);
 v1.0.0 and v1.1.0 were served by jsDelivr from the commit hash listed.
 
+- **v1.23.0** (2026-12-18): Header glow prototype (WebGL). data-glow on a page header section
+  adds a small canvas at its top: a round-ish accent blob centred above the section so only its
+  bottom 30% hangs into the header, slowly swirling (gold through the core) and breathing at the
+  edge. Same layer (z -2) and grain mask as the data-blob glows. Half-resolution canvas sized to
+  the blob only (~70k px at 1440). Starts after window load + intro delay + 0.5 s, fades in 1.6 s;
+  stops off-screen / hidden tab; one still frame under reduced motion, data saver, <=2 GB memory or
+  slow first frames; context released on Barba leave. Defaults in GLOW, per-element
+  data-glow-x/-size/-visible/-strength/-gold/-wobble/-speed. Preview switch: ?glow on any URL
+  (remembered for the visit, ?glow=off clears) puts it on the first section (never Home).
+  Measured headless 1440x900: 30 draws/s in view, 0 off-screen, ~7 ms script/s, 0 layouts.
+
 - **v1.22.1** (2026-12-18): Card arrow swap on stretched-link rows. Since v1.17.0 the
   Capabilities listing rows and template service rows are div[data-hover-line] with the link on
   the title, so the arrow (which only listened to [data-card-hover] or a wrapping link) stopped
