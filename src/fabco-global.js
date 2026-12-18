@@ -2005,7 +2005,7 @@
     glowReflect: 1.8,  // how strongly the heat light follows the glow
     glowDrift: 0.6,    // how far it slides toward the glow's hotter side
     glowNeutral: 0.45, // glow thickness that gives the usual heat (0.9); thicker = brighter
-    glowBounce: 0.55   // orange bounce on the faces that look down at the glow, and their edges
+    glowBounce: 0.6    // orange bounce on the faces (and bevels) that look down at the glow
   };
   const MARK_POLYS = [
     [[139, 0], [139, 29.46], [69.29, 69.69], [69.29, 120.18], [41.67, 104.23], [41.67, 85.63], [25.56, 94.93], [0, 80.17]],
@@ -2246,7 +2246,7 @@ void main() {`)
   if (uGlow > 0.0) {
     float down = max(dot(normal, uGlowDir), 0.0);
     float edge = pow(1.0 - max(normal.z, 0.0), 3.0);
-    outgoingLight += uGlowCol * uGlow * (0.5 * pow(down, 1.5) + 0.6 * edge * (0.35 + 0.65 * down));
+    outgoingLight += uGlowCol * uGlow * (0.7 * pow(down, 2.5) + 0.12 * edge * down);
   }`);
     };
     const solid = new THREE.Mesh(solidGeo, steel);
@@ -2355,7 +2355,7 @@ void main() {`)
       // The bounce lives in view space: rotate "down at the glow" by nothing (the camera
       // looks straight on), lean it toward the hotter side
       sweepU.uGlow.value = pres * MARK.glowBounce * Math.min(1, gC * 1.4);
-      sweepU.uGlowDir.value.set(gD * 1.5, -1, 0.25).normalize();
+      sweepU.uGlowDir.value.set(gD * 0.8, -1, 0.3).normalize();
     }
 
     // Pointer: a fine pointer turns the mark; touch gets the idle sway only
